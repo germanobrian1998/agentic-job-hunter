@@ -38,6 +38,10 @@ bun run cv variant --offer tests/fixtures/candidate/offer.en.json
 bun run cv build --variant example-labs-agentic-quality-engineer
 ```
 
+Cada `build` deja una imagen por página en la carpeta `source/` junto al PDF (si está `pdftoppm`).
+
+Para probar el primer uso con un agente real, clona en una carpeta normal. Claude Code no carga las instrucciones de un proyecto que esté dentro de su propia carpeta temporal (`/tmp/claude-*`).
+
 ## Word
 
 El generador de Word necesita `python-docx` en un venv local. Con `.venv/bin/python` presente, `bun test` también genera un CV desde `tests/fixtures/profile.example.json` y lo vuelve a abrir; sin venv esa prueba se salta.

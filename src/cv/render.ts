@@ -1,5 +1,5 @@
 // HTML de una columna (legible por un ATS) y PDF con Chrome headless. Sin tablas, íconos ni imágenes.
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -92,8 +92,18 @@ export function pdfInfo(path: string) {
   return { pages, a4 };
 }
 
+/** Una PNG por página junto al PDF, para mirarlo sin salir del proyecto. Necesita pdftoppm (poppler). */
+export function previewPng(pdf: string, dir: string, stem: string, pages: number): string[] {
+  if (!Bun.which("pdftoppm")) return [];
+  mkdirSync(dir, { recursive: true });
+  // Sin restos de una versión anterior con más páginas.
+  for (const f of readdirSync(dir)) if (f.startsWith(`${stem}-`) && f.endsWith(".png")) rmSync(join(dir, f));
+  if (Bun.spawnSync(["pdftoppm", "-png", "-r", "70", pdf, join(dir, stem)]).exitCode !== 0) return [];
+  return Array.from({ length: pages }, (_, i) => join(dir, `${stem}-${i + 1}.png`)).filter(existsSync);
+}
+
 /** Compara el PDF con el documento. La comparación de texto necesita pdftotext (poppler). */
-export function verifyPdf(path: string, doc?: Doc, never: string[] = [], pngDir?: string) {
+export function verifyPdf(path: string, doc?: Doc, never: string[] = []) {
   const info = pdfInfo(path);
   const problems: string[] = [];
   if (info.pages < 1 || info.pages > 2) problems.push(`el CV debe tener 1 o 2 páginas, tiene ${info.pages}`);
@@ -115,14 +125,7 @@ export function verifyPdf(path: string, doc?: Doc, never: string[] = [], pngDir?
       for (const n of never) if (n.trim() && text.includes(squash(n))) problems.push(`el PDF contiene un dato de never_include: "${n}"`);
     }
   }
-  const images: string[] = [];
-  if (pngDir && Bun.which("pdftoppm")) {
-    const stem = join(pngDir, "pagina");
-    Bun.spawnSync(["mkdir", "-p", pngDir]);
-    if (Bun.spawnSync(["pdftoppm", "-png", "-r", "70", path, stem]).exitCode === 0)
-      for (let i = 1; i <= info.pages; i++) images.push(`${stem}-${i}.png`);
-  }
-  return { ...info, textChecked, images, problems };
+  return { ...info, textChecked, problems };
 }
 
 export const writeHtml = (doc: Doc, path: string) => writeFileSync(path, toHtml(doc));

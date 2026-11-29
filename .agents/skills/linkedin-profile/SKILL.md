@@ -18,6 +18,8 @@ bun run profile record headline --file <texto observado>
 bun run profile record experience:role-x --file <texto de esa entrada>
 ```
 
+Si el dueño no quiere que abras su cuenta, pídele que pegue el texto actual y regístralo igual. Las secciones 4 y 5 las hace entonces él: le das el texto aprobado, y verificas con lo que pegue después de guardar.
+
 Hecho cuando cada sección que se va a tocar tiene su registro. Lo que no pudiste leer se dice como no observado.
 
 ## 2. Revisar

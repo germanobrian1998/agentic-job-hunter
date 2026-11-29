@@ -55,6 +55,7 @@ export function matchOffer(offer: Offer, facts: Facts, preset?: Preset) {
   const found: string[] = [];
   const missing: string[] = [];
   const terms: string[] = [];
+  const topics = new Map<string, string[]>();
   const seen = new Set<string>();
   for (const aliases of vocabulary(facts, preset)) {
     const used = aliases.find((a) => hasTerm(`${offer.role}\n${offer.text}`, a));
@@ -63,14 +64,19 @@ export function matchOffer(offer: Offer, facts: Facts, preset?: Preset) {
     if (isBacked(aliases, facts)) {
       found.push(used);
       terms.push(...aliases);
+      // El tema es el área del preset a la que pertenece el término; fuera del preset, el término mismo.
+      const area = preset?.areas.find((x) => x.terms.some((t) => t.some((a) => norm(a) === norm(used))));
+      const key = area?.id ?? norm(used);
+      topics.set(key, [...(topics.get(key) ?? []), ...aliases]);
     } else missing.push(used);
   }
-  return { found, missing, terms };
+  return { found, missing, terms, topics };
 }
 
-const score = (f: Fact, terms: string[]) => {
+/** Cuántos temas de la oferta toca un hecho, por etiqueta de área o por término. Contar temas evita que sinónimos pesen doble. */
+const score = (f: Fact, topics: Map<string, string[]>) => {
   const hay = factStrings(f);
-  return new Set(terms.filter((t) => hay.some((s) => hasTerm(s, t))).map(norm)).size;
+  return [...topics].filter(([key, aliases]) => f.tags?.includes(key) || aliases.some((t) => hay.some((s) => hasTerm(s, t)))).length;
 };
 const byScore = <T>(items: T[], s: (t: T) => number) => items.map((t, i) => [t, i] as const).sort((a, b) => s(b[0]) - s(a[0]) || a[1] - b[1]).map(([t]) => t);
 
@@ -116,7 +122,7 @@ export function compose(facts: Facts, master: Master, opts: { variant?: Variant;
     return c.text;
   };
 
-  const terms = offer ? matchOffer(offer, facts, preset).terms : [];
+  const topics = offer ? matchOffer(offer, facts, preset).topics : new Map<string, string[]>();
   const maxBullets = variant?.max_bullets ?? (variant ? 4 : Infinity);
   const sections: Section[] = [];
   const push = (id: string, s: Omit<Section, "id" | "title">) => sections.push({ id, title: TITLES[lang][id], ...s });
@@ -127,10 +133,10 @@ export function compose(facts: Facts, master: Master, opts: { variant?: Variant;
   // Habilidades: una línea por grupo; con oferta, primero lo que la oferta nombra.
   const groups = sel.skill_groups.map((g) => {
     const items = facts.facts.filter((f) => f.kind === "skill" && f.group === g && f.status === "confirmed");
-    const ordered = byScore(items, (f) => score(f, terms));
+    const ordered = byScore(items, (f) => score(f, topics));
     const label = pick(facts.skill_groups?.[g] ?? preset?.skill_groups[g], lang);
     if (items.length && !label) problems.push(`grupo de habilidades "${g}": falta la etiqueta en "${lang}" (skill_groups)`);
-    return { label: label ?? g, items: ordered.map((f) => need(f.name, f.id)).join(", "), weight: items.reduce((n, f) => n + score(f, terms), 0), n: items.length };
+    return { label: label ?? g, items: ordered.map((f) => need(f.name, f.id)).join(", "), weight: items.reduce((n, f) => n + score(f, topics), 0), n: items.length };
   });
   const lines = byScore(groups.filter((g) => g.n), (g) => g.weight).map(({ label, items }) => ({ label, items }));
   if (lines.length) push("skills", { skills: lines });
@@ -151,7 +157,7 @@ export function compose(facts: Facts, master: Master, opts: { variant?: Variant;
           return f;
         })
         .filter((f): f is Fact => Boolean(f));
-      if (offer) found = byScore(found, (f) => score(f, terms));
+      if (offer) found = byScore(found, (f) => score(f, topics));
       return found.slice(0, maxBullets).map((f) => need(f.text, f.id));
     };
     return {

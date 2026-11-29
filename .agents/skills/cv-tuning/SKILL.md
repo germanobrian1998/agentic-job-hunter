@@ -17,21 +17,21 @@ Todo está ignorado por git. El formato y el porqué de cada bloque: [references
 
 ## CV maestro
 
-1. `bun run cv master --lang <es|en>` crea el borrador con la experiencia confirmada.
+1. `bun run cv master --lang <es|en>` crea el borrador con la experiencia confirmada. Activa `include.education` o `include.certifications` solo si aportan.
 2. Escribe `headline` y `summary`. Cada texto lleva en `facts` los ids que lo respaldan.
 3. Elige viñetas (de dos a seis por rol, más en el rol principal) y pasa a `earlier` lo antiguo. Un puesto con dos líneas de trabajo usa `blocks`: `[{"title": {"text": "", "facts": []}, "bullets": []}]`.
 4. `bun run cv build --lang <idioma>`. PDF en `cv/base/out/`.
-5. Míralo: `bun run cv verify <pdf> --png <carpeta temporal>` y abre las imágenes. Nada cortado, ningún título solo al pie, una o dos páginas.
+5. `build` ya comprueba páginas, A4 y texto, y deja una imagen por página en `source/` junto al PDF. Abre esas imágenes: nada cortado, ningún título solo al pie.
 
 Hecho cuando el PDF pasa la verificación, lo miraste y el dueño aprobó el texto.
 
 ## Variante para una vacante
 
-1. Guarda la oferta como JSON: `{"company": "", "role": "", "language": "en", "text": "<descripción completa>"}`.
+1. Guarda la oferta en `cv/applications/_entrada/<empresa>.json`: `{"company": "", "role": "", "language": "en", "text": "<descripción completa>"}`. El comando crea la carpeta de la variante; no la crees tú.
 2. `bun run cv variant --offer <oferta.json>`. La tabla separa lo que consta de lo que no.
 3. Lo que "no consta" se le pregunta al dueño. Si lo tiene, entra primero en `facts.json` con su evidencia. Si no, queda fuera: tampoco como "familiar con".
 4. El idioma es el de la oferta (`--lang` lo cambia). Sin `master.<idioma>.json`, créalo traduciendo; el dueño confirma la traducción de cada hecho.
-5. Ajusta `variant.json` si hace falta: `headline`, `summary`, `skill_groups`, `experience`, `earlier`, `max_bullets`. El orden por palabras de la oferta ya es automático.
+5. Ajusta `variant.json` si hace falta. Admite `headline` (`{"text", "facts"}`), `summary` (lista de lo mismo), `skill_groups`, `experience` (como en el maestro), `earlier`, `include` y `max_bullets` (4 por rol si no se indica). El orden por temas de la oferta es automático.
 6. `bun run cv build --variant <carpeta>`, y mira el PDF como en el maestro.
 7. Mueve la tarjeta a `cv_enviado` solo cuando el CV se envió de verdad, y registra `bun run jobs log <id> "CV enviado: <ruta>"`.
 

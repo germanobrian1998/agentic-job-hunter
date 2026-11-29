@@ -76,6 +76,18 @@ test("la variante prioriza lo que pide la oferta y separa lo que no consta", () 
   expect(text).not.toContain("40%"); // sin confirmar
 });
 
+test("el orden cuenta temas de la oferta por área, y a igualdad respeta el maestro", () => {
+  const f = facts();
+  // Sin la palabra "API testing" en la viñeta: basta su etiqueta de área para que cuente como el tema.
+  f.facts.find((x) => x.id === "a-ui")!.tags = ["ui-automation"];
+  f.facts.find((x) => x.id === "a-pipeline")!.tags = ["api-testing"];
+  f.facts.find((x) => x.id === "a-pipeline")!.text = { es: "Armé la colección.", en: "Built the collection." };
+  const m = master("en");
+  m.experience = [{ role: "role-demo", bullets: ["a-ui", "a-pipeline"] }];
+  const offer = { role: "QA", language: "en" as const, text: "API testing" };
+  expect(compose(f, m, { offer, preset }).sections[2].entries![0].bullets[0]).toBe("Built the collection.");
+});
+
 test("cambiar de idioma exige texto en ese idioma, sin reutilizar el titular del maestro", () => {
   expect(() => compose(facts(), master("es"), { variant: { lang: "en", base: "es", offer: "o.json" }, preset })).toThrow('falta el titular en "en"');
 });
@@ -94,6 +106,7 @@ const pdf = test.skipIf(!findChrome());
 pdf("genera PDF A4 del maestro y de la variante, y el texto coincide con la fuente", async () => {
   const base = await run(["build", "--lang", "es"]);
   expect(base).toContain("A4");
+  if (Bun.which("pdftoppm")) expect(existsSync(join(dir, "base/out/source/Lucia-Ejemplar-CV-es-1.png"))).toBe(true);
   const made = await run(["variant", "--offer", join(fx, "offer.en.json")]);
   expect(made).toContain("NO consta");
   await expect(run(["variant", "--offer", join(fx, "offer.en.json")])).rejects.toThrow("ya existe");

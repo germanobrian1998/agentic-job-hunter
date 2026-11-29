@@ -8,7 +8,7 @@ import {
   CvError, LANGS, cvDir, factsPath, isLang, listPresets, loadFacts, loadPreset, masterPath, readJson, root, validateFacts, variantDir,
 } from "./cv/model";
 import { type Offer, compose, draftMaster, matchOffer } from "./cv/compose";
-import { toPdf, verifyPdf, writeHtml } from "./cv/render";
+import { previewPng, toPdf, verifyPdf, writeHtml } from "./cv/render";
 import { findGaps } from "./cv/gaps";
 
 const USAGE = `Uso: bun run cv <comando>
@@ -19,7 +19,7 @@ const USAGE = `Uso: bun run cv <comando>
   build [--lang es|en] [--docx]            PDF del CV maestro en cv/base/out/
   variant --offer <oferta.json> [--lang es|en] [--slug s]   carpeta de la vacante y tabla de encaje
   build --variant <slug> [--docx]          PDF de la variante
-  verify <cv.pdf> [--png <carpeta>]        páginas, A4, texto y never_include
+  verify <cv.pdf>                          páginas, A4, texto y never_include
   status                                   variantes desactualizadas respecto a la fuente
 Presets: ${listPresets().join(", ")}`;
 
@@ -63,6 +63,7 @@ interface Built {
   html: string;
   docx?: string;
   report: ReturnType<typeof verifyPdf>;
+  previews: string[];
 }
 
 async function render(facts: Facts, opts: { master: Master; variant?: Variant; offer?: Offer; preset?: Preset; dir: string; stem: string; docx?: boolean }): Promise<Built> {
@@ -83,7 +84,8 @@ async function render(facts: Facts, opts: { master: Master; variant?: Variant; o
     if (p.exitCode !== 0) throw new CvError([p.stderr.toString().trim()]);
     docx = join(opts.dir, `${opts.stem}.docx`);
   }
-  return { pdf, html, docx, report };
+  const previews = previewPng(pdf, join(opts.dir, "source"), opts.stem, report.pages);
+  return { pdf, html, docx, report, previews };
 }
 
 const summary = (b: Built) =>
@@ -91,7 +93,8 @@ const summary = (b: Built) =>
     `PDF: ${show(b.pdf)} (${b.report.pages} pág., ${b.report.a4 ? "A4" : "NO A4"})`,
     b.docx ? `DOCX: ${show(b.docx)}` : "",
     b.report.textChecked ? "Texto del PDF comprobado contra la fuente." : "Texto del PDF sin comprobar: falta pdftotext (poppler).",
-    "Ábrelo y míralo antes de enviarlo. No se envió nada.",
+    b.previews.length ? `Vista previa para revisar: ${b.previews.map(show).join(" ")}` : "Sin vista previa PNG (falta pdftoppm): abre el PDF para revisarlo.",
+    "Míralo antes de enviarlo. No se envió nada.",
   ].filter(Boolean).join("\n");
 
 function failOn(report: Built["report"]) {
@@ -105,7 +108,7 @@ export async function run(argv: string[]): Promise<string> {
     allowPositionals: true,
     options: {
       preset: { type: "string" }, lang: { type: "string" }, json: { type: "boolean" }, offer: { type: "string" },
-      slug: { type: "string" }, variant: { type: "string" }, docx: { type: "boolean" }, png: { type: "string" },
+      slug: { type: "string" }, variant: { type: "string" }, docx: { type: "boolean" },
     },
   });
 
@@ -117,7 +120,7 @@ export async function run(argv: string[]): Promise<string> {
     if (!positionals[0]) throw new CvError(["falta la ruta del PDF"]);
     const never = existsSync(factsPath()) ? loadFacts().never_include : [];
     const source = join(dirname(resolve(positionals[0])), "source", basename(positionals[0]).replace(/\.pdf$/i, ".json"));
-    const r = verifyPdf(positionals[0], existsSync(source) ? readJson(source) : undefined, never, f.png);
+    const r = verifyPdf(positionals[0], existsSync(source) ? readJson(source) : undefined, never);
     if (r.problems.length) throw new CvError(r.problems);
     return JSON.stringify(r, null, 2);
   }
