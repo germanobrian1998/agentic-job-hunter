@@ -17,6 +17,7 @@
 | Plantillas launchd y cron | `scripts/scheduler/render.sh` y `plutil -lint` |
 | Primer uso (`bun run onboard`) | `tests/onboard.test.ts` sobre una copia sin configuración y un clon limpio con `HOME` temporal |
 | Capas del CV y PDF | `tests/cv-layers.test.ts` con un candidato inventado: maestro, variante en inglés, A4, texto comparado con `pdftotext`. Render y paginación de dos páginas revisados a la vista en macOS con Chrome |
+| Primer uso por chat con un agente real | Claude Code 2.1.332 en modo no interactivo (`claude -p`), clon limpio y `HOME` vacío, candidato inventado: preferencias, entrevista, CV maestro y variante en PDF, propuesta de perfil con texto pegado, rechazo respetado y ninguna llamada al navegador |
 | Cambios de perfil | `tests/profile.test.ts`: preview, rechazo sin cambios, aprobación por cambio, bloqueo si el perfil cambió, verificación. **Simulado**, sin LinkedIn |
 | `scripts/browser.sh` | Solo en `--dry-run`: comando generado y rechazo de rutas y URLs no válidas |
 | `agents:setup` y `agents:compat` | `tests/agents.test.ts` y un clon limpio. Codex: `codex debug prompt-input` muestra `AGENTS.md` y las skills. OpenCode: `opencode debug config` carga `AGENTS.md`. Pi lee las skills de `.agents/skills` (OpenCode y Pi se comprobaron antes de añadir `onboarding`, `candidate-interview` y `linkedin-profile`). Claude Code: `CLAUDE.md` importa `AGENTS.md` y `.claude/skills` enlaza al store |
@@ -33,7 +34,8 @@
 
 ## Sin verificar por otros motivos
 
-- Una sesión completa con un agente real (Claude Code, Codex, OpenCode o Pi): ni el primer uso por chat con la entrevista ni la atención de la bandeja.
+- El primer uso en la interfaz interactiva (diálogo de confianza y avisos de permisos) y con Codex, OpenCode o Pi.
+- Una sesión con un agente real atendiendo la bandeja.
 - PDF en Linux o Windows: la búsqueda de Chrome está escrita, no probada.
 - Las comprobaciones contra invenciones cubren cifras y el vocabulario conocido (preset y aptitudes). Una herramienta fuera de esa lista en un texto libre no se detecta: la revisa una persona.
 - launchd y cron cargados de verdad, y `AGENT_CMD` dentro de tmux o Terminal.app (el entrecomillado se comprobó, la ejecución no).
