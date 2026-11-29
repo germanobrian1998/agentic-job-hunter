@@ -27,7 +27,7 @@ Hecho cuando el PDF pasa la verificación, lo miraste y el dueño aprobó el tex
 
 ## Variante para una vacante
 
-1. Guarda la oferta en `cv/applications/_entrada/<empresa>.json`: `{"company": "", "role": "", "language": "en", "text": "<descripción completa>"}`. El comando crea la carpeta de la variante; no la crees tú.
+1. Con la herramienta de escritura de archivos, guarda la oferta en `cv/applications/_entrada/<empresa>.json`: `{"company": "", "role": "", "language": "en", "text": "<descripción completa>"}`. El comando crea la carpeta de la variante; no la crees tú.
 2. `bun run cv variant --offer <oferta.json>`. La tabla separa lo que consta de lo que no.
 3. Lo que "no consta" se le pregunta al dueño. Si lo tiene, entra primero en `facts.json` con su evidencia. Si no, queda fuera: tampoco como "familiar con".
 4. El idioma es el de la oferta (`--lang` lo cambia). Sin `master.<idioma>.json`, créalo traduciendo; el dueño confirma la traducción de cada hecho.

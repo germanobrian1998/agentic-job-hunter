@@ -229,7 +229,9 @@ export function vocabulary(facts: Facts, preset?: Preset): string[][] {
 /** Un término (con sus alias) está respaldado si algún hecho confirmado lo nombra. */
 export function isBacked(aliases: string[], facts: Facts): boolean {
   const confirmed = facts.facts.filter((f) => f.status === "confirmed").flatMap(factStrings);
-  return aliases.some((a) => confirmed.some((s) => hasTerm(s, a)));
+  // La etiqueta "api-testing" de un hecho confirmado respalda el término "API testing".
+  const spaced = (s: string) => s.replaceAll("-", " ");
+  return aliases.some((a) => confirmed.some((s) => hasTerm(s, a) || hasTerm(spaced(s), spaced(a))));
 }
 
 /** Texto libre (titular, resumen, intro, borrador de perfil): cita hechos confirmados y no agrega cifras ni herramientas. */
@@ -252,7 +254,8 @@ export function checkClaim(where: string, claim: Claim | undefined, facts: Facts
   for (const n of numbers(rest)) if (!allowed.has(n)) out.push(`${where}: la cifra ${n} no está en los hechos citados`);
   for (const aliases of vocabulary(facts, preset)) {
     const used = aliases.find((a) => hasTerm(claim.text, a));
-    if (used && !isBacked(aliases, facts)) out.push(`${where}: "${used}" no está respaldado por ningún hecho confirmado`);
+    if (used && !isBacked(aliases, facts))
+      out.push(`${where}: "${used}" no está respaldado por ningún hecho confirmado. Si el dueño lo hizo, regístralo como aptitud confirmada con su fuente; si no, quítalo. No cambies sus palabras para pasar este control`);
   }
   return [...new Set(out)];
 }

@@ -16,8 +16,9 @@ Pide las fuentes que ya tenga: un CV anterior, su propio perfil de LinkedIn (con
 1. `bun run cv gaps` ordena las brechas y muestra las tres primeras.
 2. Pregunta un solo bloque (un tema, hasta tres preguntas). Espera la respuesta.
 3. Escribe en `facts.json` con la herramienta de edición de archivos (los scripts de shell piden permisos de más), muestra en dos o tres líneas lo que entendiste y pide corrección.
-4. En las áreas del preset, marca `areas.<id>.answer` como `yes` o `no`. Un `yes` lleva al menos un hecho con ese id en `tags`. Un `no` es una respuesta válida y no se discute.
-5. `bun run cv check`, y vuelve a 1.
+4. Por cada logro confirmado registra también las aptitudes que demuestra, herramientas y técnicas (por ejemplo Postman y "pruebas de API"), en el grupo del preset que corresponda. Sin ellas la línea de habilidades queda corta y el generador rechaza el titular.
+5. En las áreas del preset, marca `areas.<id>.answer` como `yes` o `no`. Un `yes` lleva al menos un hecho con ese id en `tags`. Un `no` es una respuesta válida y no se discute.
+6. `bun run cv check`, y vuelve a 1.
 
 Termina cuando `gaps` no muestra nada, o cuando el dueño dice que basta. En ese caso, nombra las brechas que quedan.
 

@@ -57,6 +57,10 @@ test("el texto libre no puede agregar cifras, herramientas, años ni hechos sin 
   expect(check("Experta en Appium")).toContain("Appium");
   expect(check("Rendimiento con k6")).toContain("k6"); // existe pero está excluded
   expect(check("QA", [])).toContain("no cita ningún hecho");
+  const tagged = facts();
+  for (const x of tagged.facts) x.tags = x.id === "a-ui" ? ["api-testing"] : [];
+  for (const x of tagged.facts) if (x.kind !== "skill") x.text = { es: "x", en: "x" };
+  expect(checkClaim("x", { text: "Pruebas de API", facts: ["a-ui"] }, tagged, preset).join("")).toBe("");
 });
 
 test("la variante prioriza lo que pide la oferta y separa lo que no consta", () => {
