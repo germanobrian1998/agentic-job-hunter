@@ -142,7 +142,7 @@ if (chans.length) {
 mkdirSync(join(stateDir(), "inbox"), { recursive: true });
 const profile = join(root, "cv/base/profile.json");
 if (!existsSync(profile)) copyFileSync(join(root, "cv/base/profile.template.json"), profile);
-console.log(`Estado en ${stateDir()}. Completa cv/base/profile.json con tus datos reales (está ignorado por git).`);
+console.log(`Estado en ${stateDir()}. Tus datos de CV van en cv/base/facts.json (ver \`bun run onboard\`); profile.json sigue sirviendo para el generador simple.`);
 
 // 5. Login de LinkedIn: siempre lo hace el dueño a mano, en un navegador visible.
 const profileDir = process.env.JOBHUNTER_PROFILE_DIR ?? join(stateDir(), "playwright-profiles", "linkedin");
@@ -159,5 +159,5 @@ if (wantsLogin && Bun.which("playwright-cli")) {
   console.log(`Login de LinkedIn pendiente: playwright-cli -s=linkedin open https://www.linkedin.com/login --headed --profile=${profileDir}`);
 }
 
-console.log("\nMCPs recomendados: Playwright (imprescindible); Google Calendar y Gmail (opcionales). Ver docs/mcp.md.");
-console.log("Listo. Prueba el panel con `bun run board` y lanza el agente con scripts/launch.sh.");
+console.log("\nLinkedIn se usa solo con la CLI playwright-cli, sin MCP. Google Calendar y Gmail son MCPs opcionales. Ver docs/mcp.md.");
+console.log("Listo. Sigue con `bun run onboard`; el panel es `bun run board`.");

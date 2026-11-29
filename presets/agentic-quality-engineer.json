@@ -1,0 +1,359 @@
+{
+  "id": "agentic-quality-engineer",
+  "title": "Agentic Quality Engineer",
+  "description": "Áreas para explorar en la entrevista de un perfil de calidad que trabaja con agentes de IA. No son requisitos: un área sin experiencia se responde \"no\" y no aparece en el CV.",
+  "skill_groups": {
+    "strategy": {
+      "es": "Estrategia y diseño de pruebas",
+      "en": "Test strategy and design"
+    },
+    "automation": {
+      "es": "Automatización",
+      "en": "Test automation"
+    },
+    "languages": {
+      "es": "Lenguajes de programación",
+      "en": "Programming languages"
+    },
+    "data": {
+      "es": "API, bases de datos y calidad de datos",
+      "en": "API, database and data quality"
+    },
+    "delivery": {
+      "es": "CI/CD y flujo de entrega",
+      "en": "CI/CD and delivery"
+    },
+    "agentic": {
+      "es": "Ingeniería agéntica",
+      "en": "Agentic engineering"
+    },
+    "signals": {
+      "es": "Señales de calidad y trazabilidad",
+      "en": "Quality signals and traceability"
+    },
+    "nonfunctional": {
+      "es": "Rendimiento y accesibilidad",
+      "en": "Performance and accessibility"
+    },
+    "mobile": {
+      "es": "Móvil",
+      "en": "Mobile"
+    }
+  },
+  "areas": [
+    {
+      "id": "test-strategy",
+      "group": "strategy",
+      "question": "Has definido el alcance de las pruebas de un producto y cómo repartirlas (riesgo, shift-left, técnicas de diseño)?",
+      "evidence": "un plan, una matriz de riesgo o una decisión que tomaste y su efecto",
+      "terms": [
+        [
+          "risk-based testing",
+          "pruebas basadas en riesgo"
+        ],
+        [
+          "shift-left"
+        ],
+        [
+          "boundary value analysis",
+          "análisis de valores límite"
+        ],
+        [
+          "equivalence partitioning",
+          "partición de equivalencia"
+        ],
+        [
+          "exploratory testing",
+          "pruebas exploratorias"
+        ],
+        [
+          "regression testing",
+          "pruebas de regresión"
+        ]
+      ]
+    },
+    {
+      "id": "ui-automation",
+      "group": "automation",
+      "question": "Has automatizado pruebas de interfaz? Con qué herramienta y lenguaje?",
+      "evidence": "un repositorio propio o público, un reporte de ejecución o los flujos que cubriste",
+      "terms": [
+        [
+          "Playwright"
+        ],
+        [
+          "Cypress"
+        ],
+        [
+          "Selenium"
+        ],
+        [
+          "WebdriverIO"
+        ],
+        [
+          "end-to-end",
+          "e2e",
+          "extremo a extremo"
+        ],
+        [
+          "Page Object Model"
+        ]
+      ]
+    },
+    {
+      "id": "api-testing",
+      "group": "data",
+      "question": "Has probado APIs, a mano o automatizadas? Incluye contratos si aplica.",
+      "evidence": "una colección, una suite o el tipo de defecto que encontraste",
+      "terms": [
+        [
+          "API testing",
+          "pruebas de API"
+        ],
+        [
+          "REST"
+        ],
+        [
+          "GraphQL"
+        ],
+        [
+          "Postman"
+        ],
+        [
+          "contract testing",
+          "pruebas de contrato"
+        ]
+      ]
+    },
+    {
+      "id": "data-quality",
+      "group": "data",
+      "question": "Has validado datos en bases de datos, procesos ETL o monitoreo de calidad de datos?",
+      "evidence": "consultas, chequeos en CI o un caso de datos incorrectos que detectaste",
+      "terms": [
+        [
+          "SQL"
+        ],
+        [
+          "data quality",
+          "calidad de datos"
+        ],
+        [
+          "ETL"
+        ],
+        [
+          "Great Expectations"
+        ],
+        [
+          "dbt"
+        ]
+      ]
+    },
+    {
+      "id": "ci-cd",
+      "group": "delivery",
+      "question": "Tus pruebas corren en un pipeline o validan pull requests?",
+      "evidence": "el archivo del pipeline, una corrida o tu participación en revisiones",
+      "terms": [
+        [
+          "CI/CD"
+        ],
+        [
+          "GitHub Actions"
+        ],
+        [
+          "Azure DevOps"
+        ],
+        [
+          "GitLab CI"
+        ],
+        [
+          "Jenkins"
+        ],
+        [
+          "Docker"
+        ],
+        [
+          "pull request"
+        ]
+      ]
+    },
+    {
+      "id": "programming",
+      "group": "languages",
+      "question": "En qué lenguajes escribes código que otra persona haya revisado o usado?",
+      "evidence": "un repositorio o una contribución",
+      "terms": [
+        [
+          "TypeScript"
+        ],
+        [
+          "JavaScript"
+        ],
+        [
+          "Python"
+        ],
+        [
+          "Java"
+        ],
+        [
+          "C#"
+        ]
+      ]
+    },
+    {
+      "id": "agentic-engineering",
+      "group": "agentic",
+      "question": "Has usado agentes de IA para probar o programar? Qué hace el agente, qué decides tú y cómo revisas lo que propone?",
+      "evidence": "una skill, configuración o flujo propio, y un ejemplo de algo que rechazaste",
+      "terms": [
+        [
+          "AI agents",
+          "agentes de IA"
+        ],
+        [
+          "Claude Code"
+        ],
+        [
+          "Codex"
+        ],
+        [
+          "Cursor"
+        ],
+        [
+          "Copilot"
+        ],
+        [
+          "MCP"
+        ],
+        [
+          "context engineering"
+        ],
+        [
+          "prompt engineering"
+        ],
+        [
+          "human-in-the-loop",
+          "aprobación humana"
+        ]
+      ]
+    },
+    {
+      "id": "quality-signals",
+      "group": "signals",
+      "question": "Qué reportes, trazabilidad o diagnóstico de pruebas inestables has llevado?",
+      "evidence": "un tablero, un reporte o un caso de prueba inestable que resolviste",
+      "terms": [
+        [
+          "flaky tests",
+          "pruebas inestables",
+          "flaky"
+        ],
+        [
+          "Allure"
+        ],
+        [
+          "Grafana"
+        ],
+        [
+          "Jira"
+        ],
+        [
+          "Xray"
+        ],
+        [
+          "Zephyr"
+        ],
+        [
+          "TestRail"
+        ],
+        [
+          "traceability",
+          "trazabilidad"
+        ]
+      ]
+    },
+    {
+      "id": "requirements",
+      "group": "strategy",
+      "question": "Has revisado requisitos o criterios de aceptación con producto antes del desarrollo?",
+      "evidence": "un vacío que detectaste antes de que se programara",
+      "terms": [
+        [
+          "acceptance criteria",
+          "criterios de aceptación"
+        ],
+        [
+          "BDD"
+        ],
+        [
+          "Scrum"
+        ],
+        [
+          "Kanban"
+        ]
+      ]
+    },
+    {
+      "id": "performance-accessibility",
+      "group": "nonfunctional",
+      "question": "Has hecho pruebas de rendimiento o de accesibilidad?",
+      "evidence": "el escenario, la herramienta y la decisión que salió del resultado",
+      "terms": [
+        [
+          "performance testing",
+          "pruebas de rendimiento"
+        ],
+        [
+          "k6"
+        ],
+        [
+          "JMeter"
+        ],
+        [
+          "accessibility",
+          "accesibilidad"
+        ],
+        [
+          "axe-core"
+        ],
+        [
+          "WCAG"
+        ]
+      ]
+    },
+    {
+      "id": "mobile",
+      "group": "mobile",
+      "question": "Has probado aplicaciones móviles? En dispositivos, emuladores o un servicio en la nube?",
+      "evidence": "la app, la plataforma y la herramienta",
+      "terms": [
+        [
+          "mobile testing",
+          "pruebas móviles"
+        ],
+        [
+          "Appium"
+        ],
+        [
+          "Android"
+        ],
+        [
+          "iOS"
+        ]
+      ]
+    },
+    {
+      "id": "teaching",
+      "group": "strategy",
+      "question": "Has mentorizado, enseñado o escrito para otros sobre calidad?",
+      "evidence": "un taller, material publicado o a quién acompañaste",
+      "terms": [
+        [
+          "mentoring",
+          "mentoría"
+        ]
+      ]
+    }
+  ]
+}

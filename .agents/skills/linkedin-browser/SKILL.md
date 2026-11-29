@@ -6,13 +6,15 @@ allowed-tools: Bash(playwright-cli:*)
 
 # LinkedIn con playwright-cli
 
-Un solo canal: `playwright-cli` con un perfil persistente. No uses MCP ni APIs no oficiales de LinkedIn. LinkedIn prohíbe la automatización y puede restringir la cuenta: trabaja despacio y respeta los topes de `recruiter-attention`.
+Un solo canal: la CLI `playwright-cli` con un perfil persistente. No uses MCPs (tampoco el MCP de Playwright, que es otra cosa y abre otro navegador) ni APIs no oficiales de LinkedIn. LinkedIn prohíbe la automatización y puede restringir la cuenta: trabaja despacio y respeta los topes de `recruiter-attention`.
 
 ## Sesión y perfil
 
 - Sesión con nombre fijo: `-s=linkedin`. Perfil persistente en `~/.agentic-job-hunter/playwright-profiles/linkedin` (cambia con `JOBHUNTER_PROFILE_DIR`).
 - Ejecuta siempre `playwright-cli` desde la raíz del repo y con la misma sesión. Una segunda sesión sobre el mismo perfil falla o pisa la primera.
 - Un perfil por servicio (LinkedIn, correo). No mezcles cuentas en un perfil.
+- El perfil es del dueño de este clon. No reutilices el de otra persona ni el de su Chrome personal. Guía: [docs/browser-profile.md](../../../docs/browser-profile.md).
+- Atajos: `scripts/browser.sh login`, `open [url]`, `status`, `close`.
 
 ### Primer login (manual, visible)
 
@@ -21,7 +23,7 @@ playwright-cli -s=linkedin open https://www.linkedin.com/login --headed \
   --profile="$HOME/.agentic-job-hunter/playwright-profiles/linkedin"
 ```
 
-El dueño inicia sesión a mano, resuelve cualquier verificación y cierra con `playwright-cli -s=linkedin close`. El agente nunca escribe la contraseña. `bun run setup` hace este paso.
+El dueño inicia sesión a mano y resuelve cualquier verificación. El agente nunca escribe la contraseña. `scripts/browser.sh login` abre la ventana y devuelve el control; `bun run setup --login` hace lo mismo en una terminal interactiva.
 
 ### Sesiones del agente
 
@@ -64,7 +66,7 @@ Las referencias `eN` cambian en cada `snapshot`: toma uno nuevo antes de cada cl
 ## Ritmo
 
 - Espera de 3 a 9 segundos entre acciones. Un hilo a la vez.
-- No cargues perfiles ni búsquedas que no hagan falta para atender un hilo.
+- No cargues perfiles ni búsquedas que no hagan falta para atender un hilo o para revisar el perfil propio.
 - Si cualquier página muestra un aviso de restricción o verificación inesperada, deja de usar el navegador y sigue la sección 11 de `recruiter-attention`.
 
 ## Fallos comunes

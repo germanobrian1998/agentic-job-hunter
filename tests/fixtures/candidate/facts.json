@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "preset": "agentic-quality-engineer",
+  "language": "es",
+  "identity": {
+    "name": "Lucía Ejemplar",
+    "location": {
+      "es": "Montevideo, Uruguay",
+      "en": "Montevideo, Uruguay"
+    },
+    "timezone": "GMT-3",
+    "modality": {
+      "es": "Remoto",
+      "en": "Remote"
+    },
+    "email": "lucia@example.com",
+    "phone": "",
+    "links": [
+      "linkedin.com/in/lucia-ejemplar-ficticia"
+    ]
+  },
+  "skill_groups": {
+    "strategy": {
+      "es": "Estrategia y diseño de pruebas",
+      "en": "Test strategy and design"
+    },
+    "automation": {
+      "es": "Automatización",
+      "en": "Test automation"
+    },
+    "languages": {
+      "es": "Lenguajes de programación",
+      "en": "Programming languages"
+    },
+    "data": {
+      "es": "API, bases de datos y calidad de datos",
+      "en": "API, database and data quality"
+    },
+    "delivery": {
+      "es": "CI/CD y flujo de entrega",
+      "en": "CI/CD and delivery"
+    },
+    "agentic": {
+      "es": "Ingeniería agéntica",
+      "en": "Agentic engineering"
+    },
+    "signals": {
+      "es": "Señales de calidad y trazabilidad",
+      "en": "Quality signals and traceability"
+    },
+    "nonfunctional": {
+      "es": "Rendimiento y accesibilidad",
+      "en": "Performance and accessibility"
+    },
+    "mobile": {
+      "es": "Móvil",
+      "en": "Mobile"
+    }
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "owner_statement",
+      "ref": "Entrevista ficticia para pruebas"
+    },
+    {
+      "id": "s2",
+      "type": "repository",
+      "ref": "https://example.com/lucia/suite-demo (ficticio)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "role-demo",
+      "kind": "role",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "org": "Tienda Demo",
+      "title": {
+        "es": "QA Automation Engineer",
+        "en": "QA Automation Engineer"
+      },
+      "start": "2023-04",
+      "end": null,
+      "modality": {
+        "es": "Remoto",
+        "en": "Remote"
+      },
+      "contract": {
+        "es": "Contrato",
+        "en": "Contract"
+      }
+    },
+    {
+      "id": "role-acme",
+      "kind": "role",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "org": "Software Ficticio",
+      "title": {
+        "es": "Analista de QA",
+        "en": "QA Analyst"
+      },
+      "start": "2021-02",
+      "end": "2023-03",
+      "location": {
+        "es": "Montevideo",
+        "en": "Montevideo"
+      }
+    },
+    {
+      "id": "role-practica",
+      "kind": "role",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "org": "Cooperativa Inventada",
+      "title": {
+        "es": "Pasante de pruebas",
+        "en": "Testing intern"
+      },
+      "start": "2020-06",
+      "end": "2020-12"
+    },
+    {
+      "id": "a-pipeline",
+      "kind": "achievement",
+      "status": "confirmed",
+      "sources": [
+        "s1",
+        "s2"
+      ],
+      "role": "role-demo",
+      "text": {
+        "es": "Puse la suite de pruebas de API a correr en GitHub Actions en cada pull request.",
+        "en": "Wired the API test suite into GitHub Actions so it runs on every pull request."
+      },
+      "tags": [
+        "ci-cd",
+        "api-testing",
+        "GitHub Actions",
+        "pull request",
+        "API testing",
+        "pruebas de API"
+      ]
+    },
+    {
+      "id": "a-ui",
+      "kind": "achievement",
+      "status": "confirmed",
+      "sources": [
+        "s2"
+      ],
+      "role": "role-demo",
+      "text": {
+        "es": "Automaticé el flujo de compra con Playwright y TypeScript, 12 casos de punta a punta.",
+        "en": "Automated the checkout flow with Playwright and TypeScript, 12 end-to-end cases."
+      },
+      "tags": [
+        "ui-automation",
+        "Playwright",
+        "TypeScript",
+        "end-to-end",
+        "e2e"
+      ]
+    },
+    {
+      "id": "a-agent",
+      "kind": "achievement",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "role": "role-demo",
+      "text": {
+        "es": "Preparé instrucciones para que un agente de IA proponga casos de prueba; reviso cada propuesta antes de aceptarla.",
+        "en": "Wrote instructions so an AI agent proposes test cases, and I review each proposal before accepting it."
+      },
+      "tags": [
+        "agentic-engineering",
+        "AI agents",
+        "agentes de IA",
+        "human-in-the-loop"
+      ]
+    },
+    {
+      "id": "a-flaky",
+      "kind": "achievement",
+      "status": "unverified",
+      "sources": [],
+      "role": "role-demo",
+      "text": {
+        "es": "Bajé las pruebas inestables en un 40 %.",
+        "en": "Cut flaky tests by 40%."
+      },
+      "tags": [
+        "quality-signals",
+        "flaky"
+      ]
+    },
+    {
+      "id": "a-manual",
+      "kind": "achievement",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "role": "role-acme",
+      "text": {
+        "es": "Diseñé y ejecuté pruebas exploratorias y de regresión para un sistema de turnos.",
+        "en": "Designed and ran exploratory and regression tests for a booking system."
+      },
+      "tags": [
+        "test-strategy",
+        "exploratory testing",
+        "regression testing",
+        "pruebas exploratorias",
+        "pruebas de regresión"
+      ]
+    },
+    {
+      "id": "a-sql",
+      "kind": "achievement",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "role": "role-acme",
+      "text": {
+        "es": "Validé datos con consultas SQL antes de cada entrega.",
+        "en": "Validated data with SQL queries before each release."
+      },
+      "tags": [
+        "data-quality",
+        "SQL"
+      ]
+    },
+    {
+      "id": "a-intern",
+      "kind": "achievement",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "role": "role-practica",
+      "text": {
+        "es": "Reporté defectos con pasos para reproducirlos.",
+        "en": "Reported defects with steps to reproduce them."
+      },
+      "tags": []
+    },
+    {
+      "id": "k-playwright",
+      "kind": "skill",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "group": "automation",
+      "name": "Playwright",
+      "tags": [
+        "ui-automation"
+      ]
+    },
+    {
+      "id": "k-postman",
+      "kind": "skill",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "group": "data",
+      "name": "Postman",
+      "tags": [
+        "api-testing",
+        "pruebas de API",
+        "API testing"
+      ]
+    },
+    {
+      "id": "k-sql",
+      "kind": "skill",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "group": "data",
+      "name": "SQL",
+      "tags": [
+        "data-quality"
+      ]
+    },
+    {
+      "id": "k-ts",
+      "kind": "skill",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "group": "languages",
+      "name": "TypeScript",
+      "tags": [
+        "programming"
+      ]
+    },
+    {
+      "id": "k-gha",
+      "kind": "skill",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "group": "delivery",
+      "name": "GitHub Actions",
+      "tags": [
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "k-explor",
+      "kind": "skill",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "group": "strategy",
+      "name": {
+        "es": "pruebas exploratorias",
+        "en": "exploratory testing"
+      },
+      "tags": [
+        "test-strategy"
+      ]
+    },
+    {
+      "id": "k-agents",
+      "kind": "skill",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "group": "agentic",
+      "name": {
+        "es": "revisión de pruebas propuestas por agentes de IA",
+        "en": "review of AI-agent proposed tests"
+      },
+      "tags": [
+        "AI agents",
+        "agentes de IA"
+      ]
+    },
+    {
+      "id": "k-k6",
+      "kind": "skill",
+      "status": "excluded",
+      "sources": [
+        "s1"
+      ],
+      "group": "nonfunctional",
+      "name": "k6",
+      "tags": []
+    },
+    {
+      "id": "l-es",
+      "kind": "language",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "name": {
+        "es": "Español",
+        "en": "Spanish"
+      },
+      "level": {
+        "es": "nativo",
+        "en": "native"
+      }
+    },
+    {
+      "id": "l-en",
+      "kind": "language",
+      "status": "confirmed",
+      "sources": [
+        "s1"
+      ],
+      "name": {
+        "es": "Inglés",
+        "en": "English"
+      },
+      "level": {
+        "es": "B2",
+        "en": "B2"
+      }
+    }
+  ],
+  "areas": {
+    "test-strategy": {
+      "answer": "yes"
+    },
+    "ui-automation": {
+      "answer": "yes"
+    },
+    "api-testing": {
+      "answer": "yes"
+    },
+    "data-quality": {
+      "answer": "yes"
+    },
+    "ci-cd": {
+      "answer": "yes"
+    },
+    "programming": {
+      "answer": "yes"
+    },
+    "agentic-engineering": {
+      "answer": "yes"
+    },
+    "quality-signals": {
+      "answer": "no"
+    },
+    "requirements": {
+      "answer": "no"
+    },
+    "performance-accessibility": {
+      "answer": "no"
+    },
+    "mobile": {
+      "answer": "no"
+    },
+    "teaching": {
+      "answer": "no"
+    }
+  },
+  "never_include": [
+    "Cliente Secreto"
+  ]
+}

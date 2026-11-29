@@ -21,7 +21,7 @@ from pathlib import Path
 
 try:
     from docx import Document
-    from docx.shared import Pt
+    from docx.shared import Mm, Pt
 except ImportError:
     sys.exit("Falta python-docx. Instálalo en un venv: python3 -m venv .venv && .venv/bin/pip install python-docx")
 
@@ -109,12 +109,63 @@ def build(profile, offer, out_stem):
         print("Sin LibreOffice (o la conversión falló): solo se generó el .docx", file=sys.stderr)
 
 
+def build_doc(data, out_stem):
+    """.docx desde el documento ya validado que genera `bun run cv build` (source/<nombre>.json)."""
+    doc = Document()
+    sec = doc.sections[0]
+    sec.page_width, sec.page_height = Mm(210), Mm(297)
+    sec.left_margin = sec.right_margin = Mm(17)
+    sec.top_margin = sec.bottom_margin = Mm(14)
+    doc.styles["Normal"].font.name = "Calibri"
+    doc.styles["Normal"].font.size = Pt(10)
+    doc.styles["Normal"].paragraph_format.space_after = Pt(2)
+
+    def bold_para(text):
+        doc.add_paragraph().add_run(text).bold = True
+
+    def labeled(label, text):
+        p = doc.add_paragraph(style="List Bullet")
+        p.add_run(label + (": " if text else "")).bold = True
+        p.add_run(text)
+
+    doc.add_heading(data["name"], level=0)
+    bold_para(data["headline"])
+    doc.add_paragraph(" · ".join(data["contact"]))
+    for s in data["sections"]:
+        doc.add_heading(s["title"], level=2 if s["id"] == "earlier" else 1)
+        for text in s.get("paragraphs", []):
+            doc.add_paragraph(text)
+        for k in s.get("skills", []):
+            labeled(k["label"], k["items"])
+        for e in s.get("entries", []):
+            bold_para(e["title"])
+            if e.get("meta"):
+                doc.add_paragraph().add_run(e["meta"]).italic = True
+            if e.get("intro"):
+                doc.add_paragraph(e["intro"])
+            for b in e.get("bullets", []):
+                doc.add_paragraph(b, style="List Bullet")
+        for c in s.get("compact", []):
+            labeled(c["label"], c["text"])
+    doc.core_properties.title = f"{data['name']} · CV"
+    doc.core_properties.author = data["name"]
+    doc.core_properties.comments = ""
+    out_stem.parent.mkdir(parents=True, exist_ok=True)
+    path = out_stem.parent / (out_stem.name + ".docx")
+    doc.save(path)
+    print(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--doc", default=None, help="documento validado por bun run cv (solo .docx)")
     ap.add_argument("--profile", default="cv/base/profile.json")
     ap.add_argument("--offer", default=None)
     ap.add_argument("--out", required=True, help="ruta sin extensión")
     a = ap.parse_args()
+    if a.doc:
+        build_doc(json.loads(Path(a.doc).read_text()), Path(a.out))
+        return
     profile = json.loads(Path(a.profile).read_text())
     body = json.dumps({k: v for k, v in profile.items() if k != "never_include"}, ensure_ascii=False).lower()
     for banned in profile.get("never_include", []):

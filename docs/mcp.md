@@ -1,14 +1,17 @@
-# MCPs y notificaciones
+# Herramientas, MCPs y notificaciones
 
-## MCPs
+## LinkedIn: solo CLI
+
+LinkedIn se usa con la CLI `playwright-cli` ([perfil de navegador](browser-profile.md)). **No hace falta ningún MCP**, y no se usa ni el MCP de Playwright ni ningún MCP o API de LinkedIn: un MCP de navegador abre otra sesión fuera de este perfil, y los que scrapean LinkedIn hacen más probable que restrinjan la cuenta.
+
+## MCPs opcionales
 
 | Servidor | Para qué | Necesario |
 |---|---|---|
-| Playwright (vía `playwright-cli`) | Leer y escribir en LinkedIn | Sí |
-| Google Calendar | Libre u ocupado y crear el evento de entrevista (`interview-scheduling`) | Opcional |
-| Gmail | Enviar el CV por correo cuando el reclutador lo pida | Opcional |
+| Google Calendar | Libre u ocupado y crear el evento de entrevista (`interview-scheduling`) | No |
+| Gmail | Enviar el CV por correo cuando el reclutador lo pida | No |
 
-No uses ningún MCP o API que scrapee LinkedIn: es más fácil que restrinjan la cuenta. Las credenciales de cada MCP se configuran en tu agente (no en este repo). Un 401 o 403 significa que falta o venció la credencial: corrígela y reinicia la sesión.
+Las credenciales de cada MCP se configuran en tu agente, no en este repo. Un 401 o 403 significa que falta o venció la credencial: corrígela y reinicia la sesión.
 
 ## Notificaciones
 

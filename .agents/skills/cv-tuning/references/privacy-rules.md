@@ -19,5 +19,5 @@
 
 ## En el repo
 
-- `cv/base/profile.json`, los `.docx` y los `.pdf` están en `.gitignore`. No los fuerces con `git add -f`.
+- Todo `cv/base/` salvo las plantillas, `cv/applications/`, los `.docx` y los `.pdf` están en `.gitignore`. No los fuerces con `git add -f`.
 - Revisa `git status` antes de cada commit.

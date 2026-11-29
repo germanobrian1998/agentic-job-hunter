@@ -1,0 +1,6 @@
+{
+  "company": "Example Labs",
+  "role": "Agentic Quality Engineer",
+  "language": "en",
+  "text": "Fictional vacancy used for tests. We need someone who owns API testing and CI/CD pipelines on GitHub Actions, works with AI agents with human-in-the-loop review, writes SQL checks, and has k6 performance testing and Appium experience."
+}

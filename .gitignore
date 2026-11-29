@@ -19,7 +19,8 @@ state/
 cv/**/*.docx
 cv/**/*.pdf
 cv/applications/
-cv/base/profile.json
+cv/base/*
+!cv/base/*.template.json
 config/preferences.json
 config/notify.json
 
@@ -27,6 +28,9 @@ node_modules/
 .DS_Store
 .claude/skills
 .claude/settings.local.json
+
+# Capturas y snapshots de playwright-cli: pueden contener datos de terceros
+.playwright-cli/
 
 # Entornos locales y estado de harnesses
 .venv/

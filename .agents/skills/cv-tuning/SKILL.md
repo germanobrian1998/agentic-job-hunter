@@ -1,57 +1,53 @@
 ---
 name: cv-tuning
-description: Use when a CV must be prepared, adapted or sent for a specific job offer.
+description: Use when a CV must be built, adapted to a specific job offer, checked or sent.
 ---
 
-# Adaptar el CV a una oferta
+# CV maestro y variantes
 
-Elige y ordena lo que ya está en el CV base según la oferta. No inventes nada. Un CV adaptado es el mismo CV con otro énfasis, nunca uno con hechos nuevos.
+Tres capas, y los hechos solo viven en la primera:
 
-## Archivos
-
-| Ruta | Qué es | Versionado |
+| Capa | Archivo | Qué contiene |
 |---|---|---|
-| `cv/base/profile.template.json` | Plantilla vacía con la forma del perfil | Sí |
-| `cv/base/profile.json` | Perfil real del dueño, copiado de la plantilla por `bun run setup` | No |
-| `cv/applications/<empresa-rol>/` | Una carpeta por oferta: `offer.json`, `cv.docx`, `cv.pdf` | No |
-| `.agents/skills/cv-tuning/scripts/build_cv.py` | Genera el `.docx` (y `.pdf` si hay LibreOffice) | Sí |
+| Fuente factual | `cv/base/facts.json` | Hechos con evidencia y estado (`candidate-interview`) |
+| CV maestro | `cv/base/master.<es\|en>.json` | Qué hechos van, en qué orden; titular y resumen que los citan |
+| Variante | `cv/applications/<vacante>/` | Oferta, ajustes de orden e idioma, PDF |
 
-Si `profile.json` no existe o tiene el nombre vacío, para y pide al dueño que lo complete. Los bullets del perfil llevan `tags` (tecnologías y temas); de esas etiquetas sale la selección.
+Todo está ignorado por git. El formato y el porqué de cada bloque: [references/structure.md](references/structure.md).
 
-## Flujo
+## CV maestro
 
-1. Lee la oferta (el texto que dio el reclutador o la tarjeta del Kanban: `bun run jobs list --json`).
-2. Extrae las palabras clave que el perfil realmente tiene: tecnologías, tipo de producto, responsabilidades.
-3. Escribe `cv/applications/<slug>/offer.json` con `tags`, un `headline` opcional y un `summary` opcional. El `headline` y el `summary` solo reordenan o recortan lo que dice el perfil.
-4. Genera el CV. La primera vez crea el venv local (ignorado por git): `python3 -m venv .venv && .venv/bin/pip install -r .agents/skills/cv-tuning/scripts/requirements.txt`.
+1. `bun run cv master --lang <es|en>` crea el borrador con la experiencia confirmada.
+2. Escribe `headline` y `summary`. Cada texto lleva en `facts` los ids que lo respaldan.
+3. Elige viñetas (de dos a seis por rol, más en el rol principal) y pasa a `earlier` lo antiguo.
+4. `bun run cv build --lang <idioma>`. PDF en `cv/base/out/`.
+5. Míralo: `bun run cv verify <pdf> --png <carpeta temporal>` y abre las imágenes. Nada cortado, ningún título solo al pie, una o dos páginas.
 
-   ```bash
-   .venv/bin/python .agents/skills/cv-tuning/scripts/build_cv.py \
-     --profile cv/base/profile.json \
-     --offer cv/applications/<slug>/offer.json \
-     --out cv/applications/<slug>/cv
-   ```
+Hecho cuando el PDF pasa la verificación, lo miraste y el dueño aprobó el texto.
 
-5. Abre el resultado y compara cada línea con el perfil. Toda cifra, fecha y empresa debe existir en `profile.json`.
-6. Mueve la tarjeta a `cv_enviado` solo cuando el CV se envió de verdad. Registra: `bun run jobs log <id> "CV enviado: cv/applications/<slug>/cv.pdf"`.
+## Variante para una vacante
 
-Hecho cuando el CV existe, cada afirmación se rastrea al perfil y el dueño lo aprobó (salvo `full_auto`).
+1. Guarda la oferta como JSON: `{"company": "", "role": "", "language": "en", "text": "<descripción completa>"}`.
+2. `bun run cv variant --offer <oferta.json>`. La tabla separa lo que consta de lo que no.
+3. Lo que "no consta" se le pregunta al dueño. Si lo tiene, entra primero en `facts.json` con su evidencia. Si no, queda fuera: tampoco como "familiar con".
+4. El idioma es el de la oferta (`--lang` lo cambia). Sin `master.<idioma>.json`, créalo traduciendo; el dueño confirma la traducción de cada hecho.
+5. Ajusta `variant.json` si hace falta: `headline`, `summary`, `skill_groups`, `experience`, `earlier`, `max_bullets`. El orden por palabras de la oferta ya es automático.
+6. `bun run cv build --variant <carpeta>`, y mira el PDF como en el maestro.
+7. Mueve la tarjeta a `cv_enviado` solo cuando el CV se envió de verdad, y registra `bun run jobs log <id> "CV enviado: <ruta>"`.
+
+`bun run cv status` avisa qué variantes quedaron atrás respecto de la fuente o del maestro. Antes de reutilizar un PDF, reconstrúyelo.
+
+## Word
+
+`--docx` añade un `.docx` (necesita `python3 -m venv .venv && .venv/bin/pip install -r .agents/skills/cv-tuning/scripts/requirements.txt`). El PDF no lo necesita.
+
+El generador anterior sigue disponible para quien ya usa `cv/base/profile.json`: `.venv/bin/python .agents/skills/cv-tuning/scripts/build_cv.py --profile cv/base/profile.json --offer <oferta.json> --out cv/applications/<slug>/cv`.
 
 ## Sin inventar
 
-- Si la oferta pide algo que el perfil no tiene, no lo agregues. Dilo al dueño: "pide X, no figura en tu CV".
-- Si el dueño dice que sí tiene esa experiencia, pídele el dato exacto y agrégalo primero a `profile.json` con su etiqueta.
-- No cambies fechas, cargos ni cifras para encajar.
-- No pongas nivel de seniority que el perfil no respalde.
+- No cambies fechas, cargos ni cifras para encajar, ni subas el nivel de seniority.
+- El generador bloquea cifras y herramientas sin hecho confirmado. No es una revisión completa: relee cada frase contra los hechos.
 
 ## Privacidad
 
-Las reglas completas están en [references/privacy-rules.md](references/privacy-rules.md). Léelas antes de enviar el primer CV a un contacto nuevo. Resumen: nunca incluyas datos de identidad (documento, fecha de nacimiento, estado civil, foto, dirección exacta), ni datos de clientes o empleadores marcados como confidenciales, ni cifras salariales pasadas.
-
-## Mensaje de entrega
-
-Al enviar el CV, acompáñalo con dos o tres líneas: por qué encaja con la oferta y la disponibilidad que el dueño confirmó. Parte de `bun run jobs template primer-contacto` y ajusta.
-
-## Plantilla de perfil
-
-Los campos de `profile.template.json` son: `name`, `headline`, `contact`, `summary`, `skills` (grupos con `items`), `experience` (cada puesto con `bullets` de `text` y `tags`), `education`, `languages` y `never_include`. En `never_include` el dueño lista palabras que no deben salir en ningún CV; el script se detiene si las encuentra.
+Lee [references/privacy-rules.md](references/privacy-rules.md) antes de enviar el primer CV a un contacto nuevo. Los nombres confidenciales van en `never_include`.

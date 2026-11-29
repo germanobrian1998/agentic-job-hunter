@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "language": "es",
+  "identity": {
+    "name": "",
+    "location": {},
+    "timezone": "",
+    "modality": {},
+    "email": "",
+    "phone": "",
+    "links": []
+  },
+  "skill_groups": {},
+  "sources": [],
+  "facts": [],
+  "areas": {},
+  "never_include": []
+}

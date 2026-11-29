@@ -1,0 +1,66 @@
+{
+  "lang": "en",
+  "headline": {
+    "text": "QA Automation Engineer · Playwright · API testing · CI/CD",
+    "facts": [
+      "role-demo",
+      "k-playwright",
+      "a-pipeline"
+    ]
+  },
+  "summary": [
+    {
+      "text": "QA with 4 years of experience in manual and automated testing. I automate UI flows with Playwright and TypeScript, and API tests that run in GitHub Actions.",
+      "facts": [
+        "role-acme",
+        "role-demo",
+        "a-ui",
+        "a-pipeline",
+        "k-ts"
+      ]
+    },
+    {
+      "text": "I use AI agents to propose test cases and I decide what goes in, reviewing every proposal.",
+      "facts": [
+        "a-agent"
+      ]
+    }
+  ],
+  "skill_groups": [
+    "automation",
+    "data",
+    "languages",
+    "delivery",
+    "strategy",
+    "agentic"
+  ],
+  "experience": [
+    {
+      "role": "role-demo",
+      "intro": {
+        "text": "Team behind a demo online store.",
+        "facts": [
+          "role-demo"
+        ]
+      },
+      "bullets": [
+        "a-ui",
+        "a-pipeline",
+        "a-agent"
+      ]
+    },
+    {
+      "role": "role-acme",
+      "bullets": [
+        "a-manual",
+        "a-sql"
+      ]
+    }
+  ],
+  "earlier": [
+    "role-practica"
+  ],
+  "include": {
+    "languages": true
+  }
+}
