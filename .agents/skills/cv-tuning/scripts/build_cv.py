@@ -21,7 +21,7 @@ from pathlib import Path
 
 try:
     from docx import Document
-    from docx.shared import Mm, Pt
+    from docx.shared import Mm, Pt, RGBColor
 except ImportError:
     sys.exit("Falta python-docx. Instálalo en un venv: python3 -m venv .venv && .venv/bin/pip install python-docx")
 
@@ -128,11 +128,21 @@ def build_doc(data, out_stem):
         p.add_run(label + (": " if text else "")).bold = True
         p.add_run(text)
 
+    accent = RGBColor(0x20, 0x3C, 0x5E)
+    for style, size in (("Title", 20), ("Heading 1", 10.5), ("Heading 2", 10)):
+        font = doc.styles[style].font
+        font.name, font.size, font.color.rgb = "Calibri", Pt(size), accent
+        doc.styles[style].paragraph_format.space_before = Pt(0 if style == "Title" else 8)
+        doc.styles[style].paragraph_format.space_after = Pt(2)
+
     doc.add_heading(data["name"], level=0)
     bold_para(data["headline"])
     doc.add_paragraph(" · ".join(data["contact"]))
     for s in data["sections"]:
-        doc.add_heading(s["title"], level=2 if s["id"] == "earlier" else 1)
+        if s["id"] == "earlier":
+            doc.add_heading(s["title"], level=2)
+        else:
+            doc.add_heading(s["title"].upper(), level=1)
         for text in s.get("paragraphs", []):
             doc.add_paragraph(text)
         for k in s.get("skills", []):
@@ -145,6 +155,10 @@ def build_doc(data, out_stem):
                 doc.add_paragraph(e["intro"])
             for b in e.get("bullets", []):
                 doc.add_paragraph(b, style="List Bullet")
+            for block in e.get("blocks") or []:
+                bold_para(block["title"])
+                for b in block["bullets"]:
+                    doc.add_paragraph(b, style="List Bullet")
         for c in s.get("compact", []):
             labeled(c["label"], c["text"])
     doc.core_properties.title = f"{data['name']} · CV"

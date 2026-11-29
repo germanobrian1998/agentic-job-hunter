@@ -1,6 +1,6 @@
 # Estado de verificación
 
-Última revisión: noviembre de 2026, en macOS con Bun 1.4 y Python 3.9. Lo que figura como verificado tiene una prueba en `bun test` o se ejecutó a mano sin cuenta de LinkedIn.
+Última revisión: noviembre de 2026, en macOS con Bun 1.4, Python 3.9 y Chrome. Lo que figura como verificado tiene una prueba en `bun test` o se ejecutó a mano sin cuenta de LinkedIn.
 
 ## Verificado
 
@@ -15,7 +15,11 @@
 | Relojes, pendientes, `notify.sh` (canal `file`) | `tests/scripts.test.ts` |
 | `build_cv.py` | `tests/cv.test.ts` con el venv local: CV desde la plantilla vacía y desde `tests/fixtures/`, reabierto con python-docx; corte por `never_include` |
 | Plantillas launchd y cron | `scripts/scheduler/render.sh` y `plutil -lint` |
-| `agents:setup` y `agents:compat` | `tests/agents.test.ts` y un clon limpio. Codex: `codex debug prompt-input` muestra `AGENTS.md` y las cuatro skills. OpenCode: `opencode debug config` carga `AGENTS.md`. Pi ve las cuatro skills de `.agents/skills`. Claude Code: `CLAUDE.md` importa `AGENTS.md` y `.claude/skills` enlaza al store |
+| Primer uso (`bun run onboard`) | `tests/onboard.test.ts` sobre una copia sin configuración y un clon limpio con `HOME` temporal |
+| Capas del CV y PDF | `tests/cv-layers.test.ts` con un candidato inventado: maestro, variante en inglés, A4, texto comparado con `pdftotext`. Render y paginación de dos páginas revisados a la vista en macOS con Chrome |
+| Cambios de perfil | `tests/profile.test.ts`: preview, rechazo sin cambios, aprobación por cambio, bloqueo si el perfil cambió, verificación. **Simulado**, sin LinkedIn |
+| `scripts/browser.sh` | Solo en `--dry-run`: comando generado y rechazo de rutas y URLs no válidas |
+| `agents:setup` y `agents:compat` | `tests/agents.test.ts` y un clon limpio. Codex: `codex debug prompt-input` muestra `AGENTS.md` y las skills. OpenCode: `opencode debug config` carga `AGENTS.md`. Pi lee las skills de `.agents/skills` (OpenCode y Pi se comprobaron antes de añadir `onboarding`, `candidate-interview` y `linkedin-profile`). Claude Code: `CLAUDE.md` importa `AGENTS.md` y `.claude/skills` enlaza al store |
 | Scripts de bash | `bash -n` en todos los `.sh` |
 
 ## Requiere login real de LinkedIn (sin verificar)
@@ -24,11 +28,14 @@
 - Login manual con `bun run setup` y el perfil persistente de `playwright-cli`.
 - La salida de `playwright-cli --raw eval` con una página real (se asume que imprime el texto sin comillas).
 - Leer un hilo, escribir y enviar un mensaje (skill `linkedin-browser`).
+- Leer y editar secciones del perfil, incluida la subida de foto y banner (skill `linkedin-profile`).
 - Detección de avisos de restricción y la pausa de 7 días con una página real.
 
 ## Sin verificar por otros motivos
 
-- Una sesión completa con un agente real (Claude Code, Codex, OpenCode o Pi) atendiendo la bandeja: necesita LinkedIn y consume la cuenta del modelo.
+- Una sesión completa con un agente real (Claude Code, Codex, OpenCode o Pi): ni el primer uso por chat con la entrevista ni la atención de la bandeja.
+- PDF en Linux o Windows: la búsqueda de Chrome está escrita, no probada.
+- Las comprobaciones contra invenciones cubren cifras y el vocabulario conocido (preset y aptitudes). Una herramienta fuera de esa lista en un texto libre no se detecta: la revisa una persona.
 - launchd y cron cargados de verdad, y `AGENT_CMD` dentro de tmux o Terminal.app (el entrecomillado se comprobó, la ejecución no).
 - `shellcheck`: no estaba instalado en la máquina de prueba.
 - Conversión a PDF con LibreOffice.

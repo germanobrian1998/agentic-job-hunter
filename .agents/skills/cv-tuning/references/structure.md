@@ -9,7 +9,7 @@ Una sola columna, A4, una o dos páginas, texto seleccionable. Los filtros autom
 | 3 | Contacto | Una línea: ubicación y huso horario, forma de trabajo, correo, enlaces y, si el dueño quiere, teléfono |
 | 4 | Resumen | Uno o dos párrafos: el perfil descrito con el vocabulario del rol y la manera de trabajar |
 | 5 | Habilidades | Un renglón por grupo, encabezado en negrita |
-| 6 | Experiencia | Orden cronológico inverso. Por rol: `Organización · Cargo`, datos en cursiva (lugar, modalidad, contrato, fechas), contexto breve y viñetas |
+| 6 | Experiencia | Orden cronológico inverso. Por rol: `Organización · Cargo`, datos en cursiva (lugar, modalidad, contrato, fechas), contexto breve y viñetas. `blocks` separa líneas de trabajo del mismo puesto con un subtítulo en negrita |
 | 7 | Experiencia anterior | Una línea por rol antiguo |
 | 8 | Educación, certificaciones | Apagadas por defecto: `include` las activa cuando aportan o la oferta las pide |
 | 9 | Idiomas | Una línea |

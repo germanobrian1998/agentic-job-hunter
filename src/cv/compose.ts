@@ -9,6 +9,7 @@ export interface Entry {
   meta?: string;
   intro?: string;
   bullets: string[];
+  blocks?: { title: string; bullets: string[] }[];
 }
 export interface Section {
   id: string;
@@ -141,19 +142,24 @@ export function compose(facts: Facts, master: Master, opts: { variant?: Variant;
     .filter((i): i is { x: ExperienceItem; role: Fact } => Boolean(i.role))
     .sort((a, b) => recency(a.role, b.role));
   const entries = items.map(({ x, role }): Entry => {
-    let bullets = x.bullets
-      .map((id) => {
-        const f = use(id, "achievement", x.role);
-        if (f && f.role !== x.role) problems.push(`${id} pertenece a ${f.role}, no a ${x.role}`);
-        return f;
-      })
-      .filter((f): f is Fact => Boolean(f));
-    if (offer) bullets = byScore(bullets, (f) => score(f, terms));
+    // max_bullets vale por lista: la principal y cada subbloque.
+    const choose = (ids: string[]) => {
+      let found = ids
+        .map((id) => {
+          const f = use(id, "achievement", x.role);
+          if (f && f.role !== x.role) problems.push(`${id} pertenece a ${f.role}, no a ${x.role}`);
+          return f;
+        })
+        .filter((f): f is Fact => Boolean(f));
+      if (offer) found = byScore(found, (f) => score(f, terms));
+      return found.slice(0, maxBullets).map((f) => need(f.text, f.id));
+    };
     return {
       title: `${role.org} · ${need(role.title, role.id)}`,
       meta: [opt(role.location, role.id), opt(role.modality, role.id), opt(role.contract, role.id), period(role, lang)].filter(Boolean).join(" · "),
       intro: x.intro ? claim(x.intro, `intro de ${x.role}`) : undefined,
-      bullets: bullets.slice(0, maxBullets).map((f) => need(f.text, f.id)),
+      bullets: choose(x.bullets),
+      blocks: x.blocks?.map((b) => ({ title: claim(b.title, `subbloque de ${x.role}`), bullets: choose(b.bullets) })),
     };
   });
   if (entries.length) push("experience", { entries });
@@ -200,7 +206,7 @@ export function docStrings(doc: Doc): string[] {
     doc.name, doc.headline, ...doc.contact,
     ...doc.sections.flatMap((s) => [
       s.title, ...(s.paragraphs ?? []), ...(s.skills ?? []).flatMap((k) => [k.label, k.items]),
-      ...(s.entries ?? []).flatMap((e) => [e.title, e.meta ?? "", e.intro ?? "", ...e.bullets]),
+      ...(s.entries ?? []).flatMap((e) => [e.title, e.meta ?? "", e.intro ?? "", ...e.bullets, ...(e.blocks ?? []).flatMap((b) => [b.title, ...b.bullets])]),
       ...(s.compact ?? []).flatMap((c) => [c.label, c.text]),
     ]),
   ].filter(Boolean);

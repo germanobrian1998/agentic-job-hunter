@@ -45,8 +45,20 @@
       },
       "bullets": [
         "a-ui",
-        "a-pipeline",
-        "a-agent"
+        "a-pipeline"
+      ],
+      "blocks": [
+        {
+          "title": {
+            "text": "Work with agents",
+            "facts": [
+              "a-agent"
+            ]
+          },
+          "bullets": [
+            "a-agent"
+          ]
+        }
       ]
     },
     {

@@ -40,6 +40,7 @@ export function toHtml(doc: Doc): string {
           e.meta ? `<p class="meta">${esc(e.meta)}</p>` : "",
           e.intro ? `<p>${esc(e.intro)}</p>` : "",
           list(e.bullets.map(esc)),
+          ...(e.blocks ?? []).map((b) => `<p class="subhead">${esc(b.title)}</p>${list(b.bullets.map(esc))}`),
         ].join(""),
       ),
       list((s.compact ?? []).map((c) => `<strong>${esc(c.label)}${c.text ? ":" : ""}</strong> ${esc(c.text)}`)),

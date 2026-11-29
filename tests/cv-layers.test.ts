@@ -69,6 +69,7 @@ test("la variante prioriza lo que pide la oferta y separa lo que no consta", () 
   const first = doc.sections[2].entries![0];
   expect(first.bullets[0]).toStartWith("Wired the API test suite");
   expect(first.meta).toContain("Apr 2023 – Present");
+  expect(first.blocks).toEqual([{ title: "Work with agents", bullets: [expect.stringContaining("AI agent proposes test cases")] }]);
   const text = docStrings(doc).join("\n");
   expect(text).not.toContain("k6");
   expect(text).not.toContain("Appium");

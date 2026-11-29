@@ -35,7 +35,7 @@ export function steps(): Step[] {
   const confirmed = facts.facts.filter((f) => f.status === "confirmed").length;
   const hasRole = facts.facts.some((f) => f.kind === "role" && f.status === "confirmed");
   const blocking = gaps.filter((g) => g.type === "inválido" || g.type === "identidad");
-  add("entrevista", hasRole && !blocking.length, `${confirmed} hechos confirmados, ${gaps.length} brechas abiertas`, "Carga la skill candidate-interview. Empieza con: bun run cv gaps");
+  add("entrevista", hasRole && !blocking.length, `hechos confirmados: ${confirmed}, brechas abiertas: ${gaps.length}`, "Carga la skill candidate-interview. Empieza con: bun run cv gaps");
   const lang = facts.language;
   const out_ = join(cvDir(), "base/out");
   const built = existsSync(masterPath(lang)) && existsSync(out_) && readdirSync(out_).some((f) => f.endsWith(`-CV-${lang}.pdf`));

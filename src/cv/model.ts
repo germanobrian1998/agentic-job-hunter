@@ -69,6 +69,8 @@ export interface ExperienceItem {
   role: string;
   intro?: Claim;
   bullets: string[];
+  /** Subbloques con título dentro de un rol (por ejemplo, dos líneas de trabajo del mismo puesto). */
+  blocks?: { title: Claim; bullets: string[] }[];
 }
 export interface Selection {
   headline: Claim;

@@ -130,7 +130,7 @@ export async function run(argv: string[]): Promise<string> {
     const gaps = findGaps(facts, preset);
     if (f.json) return JSON.stringify(gaps, null, 2);
     if (!gaps.length) return "Sin brechas abiertas.";
-    return [`${gaps.length} brechas. Pregunta de a un bloque; empieza por estas:`, ...gaps.slice(0, 3).map((g, i) => `${i + 1}. [${g.type}] ${g.ask}`)].join("\n");
+    return [`Brechas abiertas: ${gaps.length}. Pregunta de a un bloque; empieza por estas:`, ...gaps.slice(0, 3).map((g, i) => `${i + 1}. [${g.type}] ${g.ask}`)].join("\n");
   }
   if (cmd === "check") {
     const problems = validateFacts(facts);

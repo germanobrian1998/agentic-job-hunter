@@ -19,7 +19,7 @@ Todo está ignorado por git. El formato y el porqué de cada bloque: [references
 
 1. `bun run cv master --lang <es|en>` crea el borrador con la experiencia confirmada.
 2. Escribe `headline` y `summary`. Cada texto lleva en `facts` los ids que lo respaldan.
-3. Elige viñetas (de dos a seis por rol, más en el rol principal) y pasa a `earlier` lo antiguo.
+3. Elige viñetas (de dos a seis por rol, más en el rol principal) y pasa a `earlier` lo antiguo. Un puesto con dos líneas de trabajo usa `blocks`: `[{"title": {"text": "", "facts": []}, "bullets": []}]`.
 4. `bun run cv build --lang <idioma>`. PDF en `cv/base/out/`.
 5. Míralo: `bun run cv verify <pdf> --png <carpeta temporal>` y abre las imágenes. Nada cortado, ningún título solo al pie, una o dos páginas.
 
