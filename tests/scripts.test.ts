@@ -217,6 +217,42 @@ describe("notify.sh", () => {
     expect(sh("notify.sh", ["borrador listo"], { JOBHUNTER_NOTIFY_CONFIG: join(dir, "notify.json") }).code).toBe(0);
     expect(readFileSync(log, "utf8")).toContain("borrador listo");
   });
+
+  // Nunca se llama al notify-send real: el falso va primero en PATH, o PATH no tiene ninguno.
+  test("canal desktop llama a notify-send con el nombre de la app y el mensaje", () => {
+    const bin = join(dir, "bin");
+    Bun.spawnSync(["mkdir", "-p", bin]);
+    const args = join(dir, "notify-send.args");
+    const fake = join(bin, "notify-send");
+    writeFileSync(fake, `#!/usr/bin/env bash\nprintf '%s\\n' "$@" > "${args}"\n`);
+    chmodSync(fake, 0o755);
+    writeFileSync(join(dir, "notify.json"), JSON.stringify({ enabled: ["desktop"], desktop: {} }));
+    const r = sh("notify.sh", ["hola"], {
+      JOBHUNTER_NOTIFY_CONFIG: join(dir, "notify.json"),
+      PATH: `${bin}:${process.env.PATH}`,
+    });
+    expect(r.code).toBe(0);
+    expect(readFileSync(args, "utf8").split("\n")).toEqual(["--app-name=Job Hunter", "Job Hunter", "hola", ""]);
+  });
+
+  test("canal desktop sin notify-send en PATH termina bien", () => {
+    // PATH mínimo con lo que usan notify.sh y lib/env.sh, sin notify-send.
+    const bin = join(dir, "minbin");
+    Bun.spawnSync(["mkdir", "-p", bin]);
+    for (const tool of ["jq", "dirname", "mkdir", "id", "env"]) {
+      const real = Bun.which(tool);
+      if (real) Bun.spawnSync(["ln", "-s", real, join(bin, tool)]);
+    }
+    writeFileSync(join(dir, "notify.json"), JSON.stringify({ enabled: ["desktop"], desktop: {} }));
+    const bash = Bun.which("bash")!;
+    const p = Bun.spawnSync([bash, join(scripts, "notify.sh"), "hola"], {
+      env: env({ JOBHUNTER_NOTIFY_CONFIG: join(dir, "notify.json"), PATH: bin }),
+      timeout: 20_000,
+    });
+    expect(Bun.spawnSync([bash, "-c", "command -v notify-send"], { env: { PATH: bin } }).exitCode).not.toBe(0);
+    expect(p.exitCode).toBe(0);
+    expect(p.stderr.toString()).toBe("");
+  });
 });
 
 describe("lectura real de la bandeja (playwright-cli simulado)", () => {
