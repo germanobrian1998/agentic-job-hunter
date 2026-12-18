@@ -22,6 +22,7 @@ STARTUP_GRACE=900
 WORKING_SLEEP=0
 PAUSE_SLEEP=0
 CLOSE_WAIT=0
+RENDER_WAIT_SECONDS=0
 AGENT_CMD='true "{PROMPT}"'
 AGENT_PROCESS_PATTERN='jobhunter-test-agent-that-does-not-exist'
 `;
@@ -137,6 +138,14 @@ describe("wait-inbox.sh con bandeja simulada", () => {
     expect(watch()).toMatchObject({ verdict: "ERROR" });
   });
 
+  test("ERROR inmediato si hay filas pero ninguna se pudo leer", () => {
+    writeFileSync(join(dir, "inbox.json"), "unreadable");
+    expect(watch()).toEqual({
+      verdict: "ERROR",
+      reason: "selectores obsoletos: la bandeja tiene filas pero ninguna se pudo leer (ver docs/selectors.md)",
+    });
+  });
+
   test("ERROR inmediato si LinkedIn pide login", () => {
     writeFileSync(join(dir, "inbox.json"), "null");
     expect(watch()).toMatchObject({ verdict: "ERROR", reason: expect.stringContaining("login") });
@@ -211,18 +220,29 @@ describe("notify.sh", () => {
 });
 
 describe("lectura real de la bandeja (playwright-cli simulado)", () => {
-  // Un playwright-cli falso guarda el JS que recibiría el navegador; se ejecuta contra un DOM mínimo.
-  function capturedJs() {
+  // Un playwright-cli falso guarda el JS que recibiría el navegador y responde al eval con evalOut, tal cual.
+  // El playwright-cli real imprime el string devuelto como literal JSON entre comillas.
+  // Con secondOut, la primera llamada a eval responde evalOut y las siguientes secondOut (contador en eval.n).
+  function runFakeCli(evalOut = "[]", secondOut?: string, renderWait = 0) {
     const bin = join(dir, "bin");
     Bun.spawnSync(["mkdir", "-p", bin]);
     const fake = join(bin, "playwright-cli");
-    writeFileSync(fake, `#!/usr/bin/env bash\nfor a in "$@"; do last="$a"; done\ncase "$*" in *" eval "*) printf '%s' "$last" > "${dir}/eval.js"; echo '[]';; esac\n`);
+    writeFileSync(join(dir, "eval.out"), evalOut);
+    writeFileSync(join(dir, "eval.out.2"), secondOut ?? evalOut);
+    writeFileSync(join(dir, "eval.n"), "0");
+    writeFileSync(fake, `#!/usr/bin/env bash\nfor a in "$@"; do last="$a"; done\ncase "$*" in *" eval "*) printf '%s' "$last" > "${dir}/eval.js"; n=$(( $(cat "${dir}/eval.n") + 1 )); echo "$n" > "${dir}/eval.n"; if [ "$n" -eq 1 ]; then cat "${dir}/eval.out"; else cat "${dir}/eval.out.2"; fi; echo;; esac\n`);
     chmodSync(fake, 0o755);
-    writeFileSync(join(dir, "schedule.conf"), FAST_SCHEDULE.replace("MAX_WAIT_SECONDS=30", "MAX_WAIT_SECONDS=0"));
+    writeFileSync(
+      join(dir, "schedule.conf"),
+      FAST_SCHEDULE.replace("MAX_WAIT_SECONDS=30", "MAX_WAIT_SECONDS=0").replace("RENDER_WAIT_SECONDS=0", `RENDER_WAIT_SECONDS=${renderWait}`),
+    );
     const e = env({ PATH: `${bin}:${process.env.PATH}` });
     delete (e as Record<string, string | undefined>).JOBHUNTER_FAKE_INBOX;
     const p = Bun.spawnSync(["bash", join(scripts, "wait-inbox.sh")], { env: e, timeout: 20_000 });
-    expect(p.stdout.toString()).toContain('"verdict":"LATIDO"');
+    return p.stdout.toString();
+  }
+  function capturedJs() {
+    expect(runFakeCli()).toContain('"verdict":"LATIDO"');
     return readFileSync(join(dir, "eval.js"), "utf8");
   }
 
@@ -269,19 +289,21 @@ describe("lectura real de la bandeja (playwright-cli simulado)", () => {
       ]),
     ]);
 
-  function fakeDom(pathname: string) {
-    const body = node("body", {}, [
-      row(key("\x0a\x12\x01\xff2-QUJDREVG==\x1a\x00\xfe"), "Ana Prueba", "15:02", "hola, ¿te interesa?", [
-        node("span", { "aria-label": "Unread messages" }),
-      ]),
-      row(key("\x0a\x0c\x02\xfd2-WFla+/9==\x12\x00"), "Beto Ficticio", "ayer", "gracias", [node("span", { "aria-label": "Más opciones" })]),
-      // Burbuja de mensaje del hilo abierto: también es listitem, pero sin clave facepile.
-      node("div", { role: "listitem" }, [node("p", {}, [], "Mensaje del hilo abierto")]),
-      // Clave que decodifica sin un id de hilo: la fila se salta.
-      row(key("\x0a\x05\x01\xffsin-id\x00"), "Ceci Inventada", "lun", "no debe salir"),
-    ]);
-    return { location: { pathname }, document: wrap(body) };
+  const defaultRows = () => [
+    row(key("\x0a\x12\x01\xff2-QUJDREVG==\x1a\x00\xfe"), "Ana Prueba", "15:02", "hola, ¿te interesa?", [
+      node("span", { "aria-label": "Unread messages" }),
+    ]),
+    row(key("\x0a\x0c\x02\xfd2-WFla+/9==\x12\x00"), "Beto Ficticio", "ayer", "gracias", [node("span", { "aria-label": "Más opciones" })]),
+    // Burbuja de mensaje del hilo abierto: también es listitem, pero sin clave facepile.
+    node("div", { role: "listitem" }, [node("p", {}, [], "Mensaje del hilo abierto")]),
+    // Clave que decodifica sin un id de hilo: la fila se salta.
+    row(key("\x0a\x05\x01\xffsin-id\x00"), "Ceci Inventada", "lun", "no debe salir"),
+  ];
+  function fakeDom(pathname: string, rows: FakeNode[] = defaultRows()) {
+    return { location: { pathname }, document: wrap(node("body", {}, rows)) };
   }
+  const evalIn = (js: string, dom: ReturnType<typeof fakeDom>) =>
+    new Function("location", "document", `return ${js}`)(dom.location, dom.document);
 
   test("el JS generado desde config/selectors.json extrae los hilos", () => {
     const js = capturedJs();
@@ -297,5 +319,36 @@ describe("lectura real de la bandeja (playwright-cli simulado)", () => {
     const js = capturedJs();
     const { location, document } = fakeDom("/login");
     expect(new Function("location", "document", `return ${js}`)(location, document)).toBe("null");
+  });
+
+  test("el JS devuelve unreadable si hay filas pero ninguna trae la clave facepile", () => {
+    const js = capturedJs();
+    const sinClave = (name: string) =>
+      node("div", { role: "listitem" }, [node("div", { role: "button" }, [node("div", { componentkey: "otra_cosa" }), node("p", {}, [], name)])]);
+    expect(evalIn(js, fakeDom("/messaging/thread/new/", [sinClave("Dora Inventada"), sinClave("Elio Ficticio")]))).toBe("unreadable");
+  });
+
+  test("el JS devuelve [] con la bandeja vacía (sin filas)", () => {
+    const js = capturedJs();
+    expect(evalIn(js, fakeDom("/messaging/thread/new/", []))).toBe("[]");
+  });
+
+  test("decodifica la salida entre comillas de playwright-cli y emite MENSAJE", () => {
+    const hilo = { id: "https://www.linkedin.com/messaging/thread/2-QUJD/", name: "Ana Prueba", snippet: "hola", unread: true };
+    const out = runFakeCli(JSON.stringify(JSON.stringify([hilo])));
+    const line = out.trim().split("\n").find((l) => l.startsWith("VERDICT "));
+    expect(JSON.parse(line!.slice("VERDICT ".length))).toEqual({ verdict: "MENSAJE", ...hilo });
+  });
+
+  test("reintenta mientras la bandeja recién cargada devuelve [] y emite MENSAJE cuando aparecen las filas", () => {
+    const hilo = { id: "https://www.linkedin.com/messaging/thread/2-QUJD/", name: "Ana Prueba", snippet: "hola", unread: true };
+    const out = runFakeCli('"[]"', JSON.stringify(JSON.stringify([hilo])), 3);
+    const line = out.trim().split("\n").find((l) => l.startsWith("VERDICT "));
+    expect(JSON.parse(line!.slice("VERDICT ".length))).toEqual({ verdict: "MENSAJE", ...hilo });
+    expect(readFileSync(join(dir, "eval.n"), "utf8").trim()).toBe("2");
+  });
+
+  test("con la salida entre comillas \"null\" emite ERROR de login", () => {
+    expect(runFakeCli('"null"')).toContain("login vencido");
   });
 });
