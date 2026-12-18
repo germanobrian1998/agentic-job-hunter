@@ -32,7 +32,10 @@ read_inbox() {
   local sel url js
   sel=$(jq -c 'del(._comment)' "$SELECTORS" 2>/dev/null) || return 1
   url=$(jq -r '.inbox_url' <<<"$sel")
-  js="(()=>{const s=$sel;if(s.login_path_patterns.some(p=>location.pathname.startsWith(p)))return 'null';const t=(el,q)=>((el.querySelector(q)||{}).innerText||'').trim();return JSON.stringify([...document.querySelectorAll(s.conversation_item)].map(li=>({id:(li.querySelector(s.thread_link)||{}).href||'',name:t(li,s.participant_name),snippet:t(li,s.message_snippet),unread:!!li.querySelector(s.unread_badge)})))})()"
+  # Una fila de conversación es un conversation_item con un descendiente cuyo thread_key_attribute contiene
+  # thread_key_marker; los demás items son burbujas del hilo abierto. Lo que sigue al marcador es base64 de un
+  # binario que trae el id real del hilo (thread_id_pattern). Una fila sin id se salta: nunca se emite id vacío.
+  js="(()=>{const s=$sel;if(s.login_path_patterns.some(p=>location.pathname.startsWith(p)))return 'null';const re=new RegExp(s.thread_id_pattern),ur=new RegExp(s.unread_label_pattern,'i'),k='['+s.thread_key_attribute+'*=\"'+s.thread_key_marker+'\"]',t=el=>((el&&el.innerText)||'').trim(),out=[];for(const li of document.querySelectorAll(s.conversation_item)){const f=li.querySelector(k);if(!f)continue;const a=f.getAttribute(s.thread_key_attribute)||'';let m=null;try{m=atob(a.slice(a.indexOf(s.thread_key_marker)+s.thread_key_marker.length)).match(re)}catch(e){}if(!m)continue;const ps=[...li.querySelectorAll(s.text_block)];out.push({id:s.thread_url_prefix+m[0]+'/',name:t(ps[0]),snippet:t(ps[ps.length-1]),unread:[...li.querySelectorAll('[aria-label]')].some(e=>ur.test(e.getAttribute('aria-label')||''))})}return JSON.stringify(out)})()"
   playwright-cli -s="$SESSION_NAME" goto "$url" >/dev/null 2>&1 || return 1
   playwright-cli -s="$SESSION_NAME" --raw eval "$js" 2>/dev/null
 }

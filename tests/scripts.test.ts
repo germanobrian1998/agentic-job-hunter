@@ -226,25 +226,71 @@ describe("lectura real de la bandeja (playwright-cli simulado)", () => {
     return readFileSync(join(dir, "eval.js"), "utf8");
   }
 
-  function fakeDom(pathname: string) {
-    const sel = JSON.parse(readFileSync(join(root, "config/selectors.json"), "utf8"));
-    const li = (href: string, name: string, snippet: string, unread: boolean) => ({
-      querySelector: (q: string) =>
-        q === sel.thread_link ? { href } : q === sel.participant_name ? { innerText: name } : q === sel.message_snippet ? { innerText: ` ${snippet} ` } : q === sel.unread_badge && unread ? {} : null,
-    });
-    return {
-      location: { pathname },
-      document: {
-        querySelectorAll: (q: string) => (q === sel.conversation_item ? [li("https://www.linkedin.com/messaging/thread/1/", "Reclutadora", "hola", true)] : []),
-      },
+  // DOM mínimo: cada nodo tiene atributos, hijos e innerText. Soporta los selectores que usa el lector:
+  // nombre de etiqueta, [attr], [attr=valor] y [attr*="valor"].
+  type FakeNode = { tag: string; attrs: Record<string, string>; children: FakeNode[]; innerText?: string };
+  const node = (tag: string, attrs: Record<string, string>, children: FakeNode[] = [], innerText?: string): FakeNode => ({ tag, attrs, children, innerText });
+  function matches(n: FakeNode, q: string) {
+    const m = q.match(/^\[([\w-]+)(?:(\*?=)["']?([^"'\]]*)["']?)?\]$/);
+    if (!m) return n.tag === q;
+    const v = n.attrs[m[1]];
+    if (v === undefined) return false;
+    if (!m[2]) return true;
+    return m[2] === "=" ? v === m[3] : v.includes(m[3]);
+  }
+  function wrap(n: FakeNode): any {
+    const all = (q: string): any[] => {
+      const found: any[] = [];
+      const walk = (c: FakeNode) => {
+        if (matches(c, q)) found.push(wrap(c));
+        c.children.forEach(walk);
+      };
+      n.children.forEach(walk);
+      return found;
     };
+    return {
+      innerText: n.innerText,
+      getAttribute: (a: string) => n.attrs[a] ?? null,
+      querySelectorAll: all,
+      querySelector: (q: string) => all(q)[0] ?? null,
+    };
+  }
+
+  // La clave real es base64 de un binario (protobuf) con el id del hilo entre bytes no ASCII.
+  const key = (bytes: string) => "messaging_participant_facepile_" + btoa(bytes);
+  const row = (k: string, name: string, date: string, snippet: string, extra: FakeNode[] = []) =>
+    node("div", { role: "listitem" }, [
+      node("div", { role: "button" }, [
+        node("div", { componentkey: k }),
+        node("p", {}, [], ` ${name} `),
+        node("p", {}, [], date),
+        node("p", {}, [], ` ${snippet} `),
+        ...extra,
+      ]),
+    ]);
+
+  function fakeDom(pathname: string) {
+    const body = node("body", {}, [
+      row(key("\x0a\x12\x01\xff2-QUJDREVG==\x1a\x00\xfe"), "Ana Prueba", "15:02", "hola, ¿te interesa?", [
+        node("span", { "aria-label": "Unread messages" }),
+      ]),
+      row(key("\x0a\x0c\x02\xfd2-WFla+/9==\x12\x00"), "Beto Ficticio", "ayer", "gracias", [node("span", { "aria-label": "Más opciones" })]),
+      // Burbuja de mensaje del hilo abierto: también es listitem, pero sin clave facepile.
+      node("div", { role: "listitem" }, [node("p", {}, [], "Mensaje del hilo abierto")]),
+      // Clave que decodifica sin un id de hilo: la fila se salta.
+      row(key("\x0a\x05\x01\xffsin-id\x00"), "Ceci Inventada", "lun", "no debe salir"),
+    ]);
+    return { location: { pathname }, document: wrap(body) };
   }
 
   test("el JS generado desde config/selectors.json extrae los hilos", () => {
     const js = capturedJs();
-    const { location, document } = fakeDom("/messaging/");
+    const { location, document } = fakeDom("/messaging/thread/new/");
     const out = new Function("location", "document", `return ${js}`)(location, document);
-    expect(JSON.parse(out)).toEqual([{ id: "https://www.linkedin.com/messaging/thread/1/", name: "Reclutadora", snippet: "hola", unread: true }]);
+    expect(JSON.parse(out)).toEqual([
+      { id: "https://www.linkedin.com/messaging/thread/2-QUJDREVG==/", name: "Ana Prueba", snippet: "hola, ¿te interesa?", unread: true },
+      { id: "https://www.linkedin.com/messaging/thread/2-WFla+/9==/", name: "Beto Ficticio", snippet: "gracias", unread: false },
+    ]);
   });
 
   test("el JS devuelve null en la pantalla de login", () => {
