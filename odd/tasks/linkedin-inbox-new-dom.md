@@ -1,0 +1,72 @@
+# LinkedIn inbox reader for the new messaging DOM
+
+Locator: `odd/tasks/linkedin-inbox-new-dom.md` · Engram mirror: `odd/linkedin-inbox-new-dom/tasks`
+Branch: `feat/inbox-reader-new-dom` (stacked on `fix/watcher-scripts-linux`, which holds the Linux watcher fixes)
+
+## Objective
+
+Make `scripts/wait-inbox.sh` read the LinkedIn conversation list again, so the watcher emits `MENSAJE` for unread recruiter threads.
+
+## Problem
+
+Checked on 2026-12-18 against the owner's real `/messaging/` page:
+
+- 4 of 5 selectors in `config/selectors.json` match nothing. LinkedIn now uses hashed atomic classes (for example `etwa2n etwf2f`).
+- Rows are `div[role=listitem]` with a `div[role=button]` inside. There is no `<a href="/messaging/thread/...">`, so the thread id (`id = href`) is gone. Today every row would collapse to `id: ''`.
+- Each row has three `<p>`: name, date, snippet.
+- A stable id candidate is the `componentkey` attribute that starts with `messaging` and contains `_participant_facepile_`.
+- The unread signal is not known yet. Some rows have a `<strong>` in the snippet and one row has an aria-label that matches "unread". Calibration needs the owner's view.
+
+## Why
+
+Without a working reader the watcher only emits `LATIDO` and the agent never sees new recruiter messages (`docs/selectors.md`).
+
+## Scope (authorized by the owner: "adaptá el vigilante al HTML nuevo")
+
+- Reader JS in `scripts/wait-inbox.sh` and the schema of `config/selectors.json`.
+- The fake-DOM tests in `tests/scripts.test.ts` ("lectura real de la bandeja").
+- Docs: `docs/selectors.md`, `docs/STATUS.md`, and the thread-navigation step in `.agents/skills/linkedin-browser/SKILL.md` (the id is no longer a URL).
+
+Out of scope: sending messages, recruiter replies, any LinkedIn write.
+
+## Constraints
+
+- Read only on LinkedIn. No message is opened or marked as read during calibration.
+- Selectors rely on structure and attributes (`role`, element order, `componentkey`), not hashed classes.
+- `id` must never be empty: a row without an id is skipped, not collapsed.
+- The contract stays `[{id, name, snippet, unread}]` or `"null"` on login.
+- Recruiter data stays on the machine. Fixtures use invented names.
+- Never navigate to `/messaging/` or `/messaging/?filter=unread`: both auto-open a thread and mark it read. During calibration the agent opened `?filter=unread`, which opened and marked read the owner's only unread conversation; the owner was told.
+
+## TDD
+
+Mode: off. Source: no TDD setting found in the project or the session. Runner for checks: `bun test` (Bun 1.4.4).
+
+## Tasks
+
+- [x] T1 Calibrate the unread signal with the owner (which rows are unread) and confirm the id from `componentkey` is unique and stable across reloads. Route: inline (read-only probes). Evidence: 14/14 unique ids stable after reload; unread label "Unread messages" seen once on the owner's only unread row, matching the owner's screenshot. The second confirmation is deferred to T4 (no unread row left).
+- [x] T2 New reader: `config/selectors.json` schema and the JS in `scripts/wait-inbox.sh`; skip rows with no id. Update the fake DOM and assertions in `tests/scripts.test.ts`. Route: delegated writer (2+ non-trivial files, writer trigger).
+- [x] T3 Docs: `docs/selectors.md`, `docs/STATUS.md`, `linkedin-browser` thread step (open a thread by clicking its row, not by URL). Route: decided at T3.
+- [ ] T4 Live check with the owner's session: the reader returns the visible rows with correct unread flags; set `"validated": true`. Route: inline.
+
+## Acceptance criteria
+
+- On the real page, the reader returns one entry per visible conversation, each with a non-empty unique `id`, and `unread` matches what the owner sees.
+- `bun test` passes; the fake-DOM test uses the new structure.
+- Login pages still return `"null"`.
+
+## Checks
+
+`bun test`, `bash -n scripts/*.sh`, live probe through `playwright-cli` (read only).
+
+## Delivery
+
+Strategy: ask-on-risk. Forecast: about 150 to 250 authored changed lines. Push and PR remain the owner's decision.
+
+## Progress
+
+- 2026-12-18: Mapping done (delegated, read-only). Branch created.
+- 2026-12-18 T1 (in progress): conversation rows are `[role=listitem]` that contain a `componentkey` with `_facepile_`; other listitems are message bubbles of the open thread. `atob` of the facepile suffix holds the real thread id (`2-…`, same as `/messaging/thread/<id>/`): 14 of 14 unique and stable after reload, so `id` stays a thread URL. Unread row (the owner's only unread conversation, second to last) carried an element with aria-label "Unread messages"; `<strong>` in snippets is "InMail" / "via LinkedIn", not unread. `/messaging/` auto-opens the newest thread and marks it read; `/messaging/thread/new/` lists the rows without opening one, so it becomes `inbox_url`. The unread row later showed as read: the agent's visit to `?filter=unread` opened it.
+- 2026-12-18 T2 done, delegated writer (writer trigger: 3 non-trivial files). Commit `d18127d`. Checks: `bun test` 56 pass, 3 skip, 0 fail; `bash -n` ok. Parent ran the generated JS on the owner's real inbox (`/messaging/thread/new/`, no row clicked): 14 rows, 14 unique thread-URL ids, names and snippets non-empty, all `unread: false` (correct, nothing unread at that moment). Writer's open question 1 (URL-safe base64 or missing padding) did not occur on real data; open question 2 (another aria-label containing "unread" on a read row) stays unconfirmed.
+- 2026-12-18 T3 done, inline (docs only). Commit `398951d`: `docs/selectors.md` rewritten, `docs/STATUS.md` updated, `linkedin-browser` agent sessions open `/messaging/thread/new/`.
+- Next: T4 needs one real unread conversation to confirm `unread: true`, then `"validated": true`.
