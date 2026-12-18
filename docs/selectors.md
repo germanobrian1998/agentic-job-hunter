@@ -10,7 +10,7 @@
 | `thread_id_pattern` | Cómo es ese id dentro del binario (`2-…`) |
 | `thread_url_prefix` | Con el id forma la URL del hilo, que es el `id` del veredicto. Una fila sin id se salta |
 | `text_block` | `p`. El primero es el nombre, el segundo la fecha y el último la vista previa |
-| `unread_label_pattern` | Expresión regular, sin distinguir mayúsculas, que busca la marca de no leído en los `aria-label` de la fila ("Unread messages" con LinkedIn en inglés) |
+| `unread_label_pattern` | Expresión regular, sin distinguir mayúsculas, que tiene que coincidir con un `aria-label` completo de la fila. La marca es un `<span aria-label="Unread messages">` con el número de mensajes. Las variantes en español son una suposición: LinkedIn en español no se probó |
 | `login_path_patterns` | Rutas que significan sesión vencida; el vigilante emite `ERROR` de login |
 
 ## No abras estas URLs para leer la bandeja

@@ -1,6 +1,6 @@
 {
   "_comment": "Selectores de la bandeja de LinkedIn. LinkedIn usa clases con hash y cambia su HTML sin aviso: estos selectores se apoyan en roles, atributos y orden de elementos, y hay que validarlos con una sesión real (ver docs/selectors.md). inbox_url debe ser /messaging/thread/new/: /messaging/ y ?filter=unread abren solos un hilo y lo marcan como leído.",
-  "validated": false,
+  "validated": true,
   "inbox_url": "https://www.linkedin.com/messaging/thread/new/",
   "conversation_item": "[role=listitem]",
   "thread_key_attribute": "componentkey",
@@ -8,6 +8,11 @@
   "thread_id_pattern": "2-[A-Za-z0-9+/]+=*",
   "thread_url_prefix": "https://www.linkedin.com/messaging/thread/",
   "text_block": "p",
-  "unread_label_pattern": "unread|sin leer|no leíd",
-  "login_path_patterns": ["/login", "/checkpoint", "/authwall", "/uas/"]
+  "unread_label_pattern": "^(unread messages?|mensajes? sin leer|mensajes? no leídos?)$",
+  "login_path_patterns": [
+    "/login",
+    "/checkpoint",
+    "/authwall",
+    "/uas/"
+  ]
 }
