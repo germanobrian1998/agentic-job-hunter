@@ -12,10 +12,11 @@ Make `scripts/wait-inbox.sh` read the LinkedIn conversation list again, so the w
 Checked on 2026-12-18 against the owner's real `/messaging/` page:
 
 - 4 of 5 selectors in `config/selectors.json` match nothing. LinkedIn now uses hashed atomic classes (for example `etwa2n etwf2f`).
-- Rows are `div[role=listitem]` with a `div[role=button]` inside. There is no `<a href="/messaging/thread/...">`, so the thread id (`id = href`) is gone. Today every row would collapse to `id: ''`.
+- Rows are `div[role=listitem]` with a `div[role=button]` inside. There is no `<a href="/messaging/thread/...">`, so the old `id = href` scheme no longer works: every row would have collapsed to `id: ''`. (Resolved in T1/T2: the thread id is recovered from `componentkey`, so `id` stays a thread URL.)
 - Each row has three `<p>`: name, date, snippet.
-- A stable id candidate is the `componentkey` attribute that starts with `messaging` and contains `_participant_facepile_`.
-- The unread signal is not known yet. Some rows have a `<strong>` in the snippet and one row has an aria-label that matches "unread". Calibration needs the owner's view.
+- The `componentkey` attribute that starts with `messaging` and contains `_participant_facepile_` carries the thread id in base64 (see T1).
+- Unread signal at the start: unknown. Calibrated in T1 as an aria-label "Unread messages" on the row.
+- Found during the review follow-up: `playwright-cli --raw eval` prints the result as a quoted JSON string, so the watcher's `"null"` and array checks never matched real output.
 
 ## Why
 
@@ -47,6 +48,7 @@ Mode: off. Source: no TDD setting found in the project or the session. Runner fo
 - [x] T1 Calibrate the unread signal with the owner (which rows are unread) and confirm the id from `componentkey` is unique and stable across reloads. Route: inline (read-only probes). Evidence: 14/14 unique ids stable after reload; unread label "Unread messages" seen once on the owner's only unread row, matching the owner's screenshot. The second confirmation is deferred to T4 (no unread row left).
 - [x] T2 New reader: `config/selectors.json` schema and the JS in `scripts/wait-inbox.sh`; skip rows with no id. Update the fake DOM and assertions in `tests/scripts.test.ts`. Route: delegated writer (2+ non-trivial files, writer trigger).
 - [x] T3 Docs: `docs/selectors.md`, `docs/STATUS.md`, `linkedin-browser` thread step (open a thread by clicking its row, not by URL). Route: decided at T3.
+- [x] T5 Review follow-up (owner approved): unwrap the quoted `--raw eval` output in `read_inbox`; return `unreadable` and emit `ERROR` when rows exist but none can be read; tests for both; fix `docs/selectors.md` validation snippet and this document's Problem section. Route: delegated writer for `scripts/wait-inbox.sh` + `tests/scripts.test.ts` (writer trigger: 2 non-trivial files); docs inline.
 - [ ] T4 Live check with the owner's session: the reader returns the visible rows with correct unread flags; set `"validated": true`. Route: inline.
 
 ## Acceptance criteria
@@ -71,3 +73,5 @@ Strategy: ask-on-risk. Forecast: about 150 to 250 authored changed lines. Push a
 - 2026-12-18 T3 done, inline (docs only). Commit `398951d`: `docs/selectors.md` rewritten, `docs/STATUS.md` updated, `linkedin-browser` agent sessions open `/messaging/thread/new/`.
 - Next: T4 needs one real unread conversation to confirm `unread: true`, then `"validated": true`.
 - 2026-12-18 Review: `gentle-ai review assess` (base `0b0b08d`, committed-only) gave high risk (process boundary, shell source; 7 files, 211 lines). The owner granted review. Four lenses (risk, resilience, readability, reliability) ran; the review was approved and acknowledged. Nine non-blocking findings (informational): unread label could match other aria-labels (3 findings), greedy thread-id regex, rows dropped silently, missing failure-path tests, `docs/selectors.md` validation snippet drops the id and greps the script line, and this document's Problem section still says the id scheme is gone. Checked on real data: all 14 ids are 58 chars, end in `=`, and the next byte is `"` (0x22), so the greedy regex does not over-read today.
+- 2026-12-18 T5 done. Delegated writers for scripts/tests (writer trigger), docs inline. Commits `f641242` (unwrap quoted eval output, `unreadable` -> immediate ERROR, retry while `[]` up to `RENDER_WAIT_SECONDS`=10) and `1f1940f` (docs). Running the real `read_inbox` showed two bugs the fake-DOM tests could not catch: quoted `--raw eval` output and a ~1 s render delay after `goto` (t+0s 0 rows, t+1s 14). Checks: `bun test` 62 pass, 3 skip, 0 fail; `bash -n` ok; real `read_inbox` on the owner's inbox returned 14 rows, 14 unique thread-URL ids, 0 unread (correct), in about 12 s, no row clicked.
+- Next: T4 (confirm `unread: true` with a real unread conversation, then `"validated": true`). Unread scoping (review finding 1) is decided then.
