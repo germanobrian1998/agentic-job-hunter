@@ -28,10 +28,12 @@ Con tu sesión iniciada (ver [browser-profile.md](browser-profile.md)):
    ```bash
    sel=$(jq -c 'del(._comment)' config/selectors.json)
    eval "$(grep -E '^\s*js="' scripts/wait-inbox.sh)"
-   playwright-cli -s=linkedin --raw eval "$js" | jq -r . | jq '[.[] | {name, unread}]'
+   playwright-cli -s=linkedin --raw eval "$js" | jq -r . | jq '[.[] | {id, name, unread}]'
    ```
 
-4. Tiene que haber una entrada por conversación visible, cada una con su `id`, y `unread` en `true` solo en las que ves sin leer. Si no coincide, inspecciona la fila con `playwright-cli -s=linkedin snapshot` y ajusta `config/selectors.json`.
+   El `eval` copia la línea `js=` tal como está en el script, así que prueba exactamente el JS del vigilante. `playwright-cli --raw eval` devuelve el resultado como texto JSON entre comillas: el primer `jq -r .` lo desarma. Si el resultado es `"unreadable"`, hay filas pero ninguna se pudo leer: los selectores quedaron viejos.
+
+4. Tiene que haber una entrada por conversación visible, cada una con un `id` distinto que empieza con `https://www.linkedin.com/messaging/thread/2-`, y `unread` en `true` solo en las que ves sin leer. Si no coincide, inspecciona la fila con `playwright-cli -s=linkedin snapshot` y ajusta `config/selectors.json`.
 5. Cuando coincide también con al menos una conversación sin leer, pon `"validated": true`.
 
 Un lector roto no rompe nada visible: la lista llega vacía y el vigilante emite `LATIDO` sin avisar de mensajes nuevos. Si tienes mensajes sin leer y el agente no los ve, revisa primero este archivo.
