@@ -348,6 +348,14 @@ describe("lectura real de la bandeja (playwright-cli simulado)", () => {
     expect(readFileSync(join(dir, "eval.n"), "utf8").trim()).toBe("2");
   });
 
+  test("reintenta mientras la lista recién cargada devuelve unreadable y emite MENSAJE cuando aparecen las filas", () => {
+    const hilo = { id: "https://www.linkedin.com/messaging/thread/2-WFla/", name: "Iris Inventada", snippet: "buenas", unread: true };
+    const out = runFakeCli('"unreadable"', JSON.stringify(JSON.stringify([hilo])), 3);
+    const line = out.trim().split("\n").find((l) => l.startsWith("VERDICT "));
+    expect(JSON.parse(line!.slice("VERDICT ".length))).toEqual({ verdict: "MENSAJE", ...hilo });
+    expect(readFileSync(join(dir, "eval.n"), "utf8").trim()).toBe("2");
+  });
+
   test("con la salida entre comillas \"null\" emite ERROR de login", () => {
     expect(runFakeCli('"null"')).toContain("login vencido");
   });

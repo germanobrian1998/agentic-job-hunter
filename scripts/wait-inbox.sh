@@ -40,9 +40,10 @@ read_inbox() {
   js="(()=>{const s=$sel;if(s.login_path_patterns.some(p=>location.pathname.startsWith(p)))return 'null';const re=new RegExp(s.thread_id_pattern),ur=new RegExp(s.unread_label_pattern,'i'),k='['+s.thread_key_attribute+'*=\"'+s.thread_key_marker+'\"]',t=el=>((el&&el.innerText)||'').trim(),out=[];let skipped=0;for(const li of document.querySelectorAll(s.conversation_item)){const f=li.querySelector(k);if(!f){skipped++;continue}const a=f.getAttribute(s.thread_key_attribute)||'';let m=null;try{m=atob(a.slice(a.indexOf(s.thread_key_marker)+s.thread_key_marker.length)).match(re)}catch(e){}if(!m){skipped++;continue}const ps=[...li.querySelectorAll(s.text_block)];out.push({id:s.thread_url_prefix+m[0]+'/',name:t(ps[0]),snippet:t(ps[ps.length-1]),unread:[...li.querySelectorAll('[aria-label]')].some(e=>ur.test(e.getAttribute('aria-label')||''))})}return out.length===0&&skipped>0?'unreadable':JSON.stringify(out)})()"
   playwright-cli -s="$SESSION_NAME" goto "$url" >/dev/null 2>&1 || return 1
   local out res waited=0
-  # Las filas aparecen cerca de 1 s después del goto: mientras el resultado sea exactamente [], se espera 1 s y se
-  # reintenta hasta RENDER_WAIT_SECONDS. Cualquier otro resultado vuelve en el acto; una bandeja vacía de verdad
-  # devuelve [] tras la espera.
+  # Las filas aparecen cerca de 1 s después del goto: mientras el resultado sea exactamente [] o unreadable (la lista
+  # todavía se está dibujando), se espera 1 s y se reintenta hasta RENDER_WAIT_SECONDS. Cualquier otro resultado
+  # vuelve en el acto; al agotar la espera se devuelve el último resultado tal cual (una bandeja vacía de verdad da
+  # [] y un unreadable persistente llega al bucle como ERROR).
   while true; do
     out=$(playwright-cli -s="$SESSION_NAME" --raw eval "$js" 2>/dev/null) || return 1
     # playwright-cli imprime el string devuelto como literal JSON entre comillas ("[...]" o "null"): se decodifica
@@ -51,7 +52,7 @@ read_inbox() {
       \"*) res=$(jq -r . <<<"$out") ;;
       *) res=$out ;;
     esac
-    [ "$res" = "[]" ] && [ "$waited" -lt "$RENDER_WAIT_SECONDS" ] || break
+    { [ "$res" = "[]" ] || [ "$res" = "unreadable" ]; } && [ "$waited" -lt "$RENDER_WAIT_SECONDS" ] || break
     sleep 1; waited=$(( waited + 1 ))
   done
   printf '%s\n' "$res"
